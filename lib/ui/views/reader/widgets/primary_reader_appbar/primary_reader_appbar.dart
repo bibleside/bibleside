@@ -13,14 +13,14 @@ class PrimaryReaderAppbar extends StackedView<PrimaryReaderAppbarModel> {
     required this.onTapSearch,
     required this.onTapBook,
     required this.onTapBibleVersion,
-    required this.onTapMenu,
+    this.onTapMenu,
   });
 
   final bool isReaderAreaPopupActive;
   final Function() onTapSearch;
   final Function() onTapBook;
   final Function() onTapBibleVersion;
-  final Function() onTapMenu;
+  final Function()? onTapMenu;
 
   @override
   Widget builder(
@@ -55,21 +55,24 @@ class PrimaryReaderAppbar extends StackedView<PrimaryReaderAppbarModel> {
               onTapBook: onTapBook,
               onTapBibleVersion: onTapBibleVersion,
             ),
-            Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: onTapMenu,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: PhosphorIcon(
-                    PhosphorIconsBold.list,
-                    color: context.appColors.iconOnDark,
-                    size: 20.0,
-                    semanticLabel: 'Menu',
+            if (onTapMenu != null)
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: onTapMenu,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: PhosphorIcon(
+                      PhosphorIconsBold.list,
+                      color: context.appColors.iconOnDark,
+                      size: 20.0,
+                      semanticLabel: 'Menu',
+                    ),
                   ),
                 ),
-              ),
-            ),
+              )
+            else
+              const SizedBox(width: 52.0),
           ],
         ),
       ),
