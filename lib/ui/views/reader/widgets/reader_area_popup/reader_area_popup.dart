@@ -127,23 +127,6 @@ class ReaderAreaPopup extends StackedView<ReaderAreaPopupModel> {
           Material(
             type: MaterialType.transparency,
             child: InkWell(
-              onTap: onToggleLinkedScrolling,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: PhosphorIcon(
-                  viewModel.linkReaderAreaScrolling
-                      ? PhosphorIcons.linkSimpleHorizontal
-                      : PhosphorIcons.linkSimpleHorizontalBreak,
-                  color: context.appColors.iconOnDark,
-                  size: 22.0,
-                  semanticLabel: 'Link',
-                ),
-              ),
-            ),
-          ),
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
               onTap: readerArea == Area.primary
                   ? viewModel.onChangePrimaryBibleVersion
                   : viewModel.onChangeSecondaryBibleVersion,
