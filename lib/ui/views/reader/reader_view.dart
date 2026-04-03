@@ -43,41 +43,40 @@ class ReaderView extends StackedView<ReaderViewModel> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: context.appColors.surface,
-      appBar: 
-          PreferredSize(
-            preferredSize: Size(double.infinity, (viewModel.isTopAppBarVisible ? (kToolbarHeight+4) : 0) * ((!shouldSwitchToWideLayout(context) && viewModel.showSecondaryArea) ? 2 : 1)),
-            child: SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    height: viewModel.isTopAppBarVisible ? kToolbarHeight : 0,
-                    child: ClipRect(
-                      child: SizedBox(
-                        height: kToolbarHeight,
-                        child: TopReaderAppbar(
-                          onTapBook: () => viewModel.onTapBook(Area.primary),
-                          onTapBibleVersion: () => viewModel.onTapBibleVersion(Area.primary),
-                          chapter: viewModel.chapterNumber,
-                          verse: viewModel.verseNumber,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (!shouldSwitchToWideLayout(context) && viewModel.showSecondaryArea)
-                    SecondaryReaderAppbar(
-                      onTapBook: () => viewModel.onTapBook(Area.secondary),
-                      onTapBibleVersion: () => viewModel.onTapBibleVersion(Area.secondary),
-                      onTapClose: viewModel.onTapCloseSecondaryArea,
-                    )
-                ],
+      appBar: (!shouldSwitchToWideLayout(context) && viewModel.showSecondaryArea)
+          ? PreferredSize(
+              preferredSize: const Size(double.infinity, 60.0),
+              child: SafeArea(
+                child: SecondaryReaderAppbar(
+                  onTapBook: () => viewModel.onTapBook(Area.secondary),
+                  onTapBibleVersion: () => viewModel.onTapBibleVersion(Area.secondary),
+                  onTapClose: viewModel.onTapCloseSecondaryArea,
+                ),
               ),
-            ),
-          ),
+            )
+          : null,
       body: SafeArea(
         child: Column(
           children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: viewModel.isTopAppBarVisible ? kToolbarHeight : 0,
+              color: context.appColors.surface,
+              child: ClipRect(
+                child: OverflowBox(
+                  minHeight: 0,
+                  maxHeight: kToolbarHeight,
+                  alignment: Alignment.topCenter,
+                  child: TopReaderAppbar(
+                    onTapBook: () => viewModel.onTapBook(Area.primary),
+                    onTapBibleVersion: () =>
+                        viewModel.onTapBibleVersion(Area.primary),
+                    chapter: viewModel.chapterNumber,
+                    verse: viewModel.verseNumber,
+                  ),
+                ),
+              ),
+            ),
             Expanded(
               child: Stack(
                 children: [
