@@ -40,6 +40,48 @@ class ReaderView extends StackedView<ReaderViewModel> {
       statusBarIconBrightness: Brightness.light,
       statusBarColor: context.appColors.surface,
     ));
+
+    final bool isPhonePortrait = !shouldSwitchToWideLayout(context);
+    final bool primaryHasRV = viewModel.primaryAreaBible == 'OET-RV';
+    final bool secondaryHasRV = viewModel.showSecondaryArea && viewModel.secondaryAreaBible == 'OET-RV';
+
+    bool sectionHeaderAtBottom = false;
+    if (isPhonePortrait) {
+      if (primaryHasRV && secondaryHasRV) {
+        sectionHeaderAtBottom = false;
+      } else if (primaryHasRV) {
+        sectionHeaderAtBottom = true;
+      } else if (secondaryHasRV) {
+        sectionHeaderAtBottom = false;
+      } else {
+        // Default to grouping with the active appbar if neither is RV
+        sectionHeaderAtBottom = !viewModel.showSecondaryArea;
+      }
+    }
+
+    Widget sectionHeader = AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      height: viewModel.scrollUp ? 30 : 0,
+      color: context.appColors.surface,
+      child: ClipRect(
+        child: OverflowBox(
+          minHeight: 0,
+          maxHeight: 30,
+          alignment: Alignment.topCenter,
+          child: TopReaderAppbar(
+            onTapBook: () => viewModel.onTapBook(Area.primary),
+            onTapBibleVersion: () =>
+                viewModel.onTapBibleVersion(Area.primary),
+            book: viewModel.bookCode,
+            chapter: viewModel.chapterNumber,
+            verse: viewModel.verseNumber,
+            primaryVersion: viewModel.primaryAreaBible,
+            secondaryVersion: viewModel.showSecondaryArea ? viewModel.secondaryAreaBible : null,
+          ),
+        ),
+      ),
+    );
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: context.appColors.surface,
@@ -56,30 +98,11 @@ class ReaderView extends StackedView<ReaderViewModel> {
             )
           : null,
       body: SafeArea(
+        left: false,
+        right: false,
         child: Column(
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: viewModel.scrollUp ? 30 : 0,
-              color: context.appColors.surface,
-              child: ClipRect(
-                child: OverflowBox(
-                  minHeight: 0,
-                  maxHeight: 30,
-                  alignment: Alignment.topCenter,
-                  child: TopReaderAppbar(
-                    onTapBook: () => viewModel.onTapBook(Area.primary),
-                    onTapBibleVersion: () =>
-                        viewModel.onTapBibleVersion(Area.primary),
-                    book: viewModel.bookCode,
-                    chapter: viewModel.chapterNumber,
-                    verse: viewModel.verseNumber,
-                    primaryVersion: viewModel.primaryAreaBible,
-                    secondaryVersion: viewModel.showSecondaryArea ? viewModel.secondaryAreaBible : null,
-                  ),
-                ),
-              ),
-            ),
+            if (!sectionHeaderAtBottom) sectionHeader,
             Expanded(
               child: Stack(
                 children: [
@@ -144,6 +167,7 @@ class ReaderView extends StackedView<ReaderViewModel> {
                 ],
               ),
             ),
+            if (sectionHeaderAtBottom) sectionHeader,
             if (viewModel.showSecondaryArea)
               // Wide: both appbars side by side. Phone portrait: the secondary appbar is in appBar.
               // TODO: support more than two reader areas (tertiary, quaternary, etc).
