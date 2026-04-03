@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:stacked/stacked.dart';
 
 import '../../../../../common/books.dart';
@@ -73,6 +72,14 @@ class ReaderSelectorBtn extends StackedView<ReaderSelectorBtnModel> {
               ),
             ),
           ),
+          SizedBox(
+            height: 20.0,
+            child: VerticalDivider(
+              color: context.appColors.textOnDark.withAlpha(80),
+              thickness: 1.0,
+              width: 12.0,
+            ),
+          ),
           Material(
             type: MaterialType.transparency,
             child: InkWell(
@@ -81,28 +88,14 @@ class ReaderSelectorBtn extends StackedView<ReaderSelectorBtnModel> {
               highlightColor: Colors.transparent,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 7.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 5.0),
-                      child: Text(
-                        readerArea == Area.primary ? viewModel.primaryBible : viewModel.secondaryBible,
-                        style: TextStyle(
-                          fontSize: 14.0,
-                          color: context.appColors.textOnDark,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.1,
-                        ),
-                      ),
-                    ),
-                    PhosphorIcon(
-                      isActive == true ? PhosphorIconsBold.caretUp : PhosphorIconsBold.caretDown,
-                      color: context.appColors.iconOnDark,
-                      size: 15.0,
-                      semanticLabel: isActive == true ? 'Caret up' : 'Caret down',
-                    ),
-                  ],
+                child: Text(
+                  readerArea == Area.primary ? viewModel.primaryBible : viewModel.secondaryBible,
+                  style: TextStyle(
+                    fontSize: 14.0,
+                    color: context.appColors.textOnDark,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.1,
+                  ),
                 ),
               ),
             ),
