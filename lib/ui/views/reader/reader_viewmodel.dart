@@ -376,17 +376,20 @@ class ReaderViewModel extends ReactiveViewModel {
         width: 50vw;
         height: 100vh;
         padding-top: 0.1rem;
+        order: 1;
       }
       #secondaryReader {
         width: 50vw;
         height: 100vh;
         padding-top: 0.1rem;
+        order: 3;
       }
       hr {
         height: 100vh;
         max-width: 0.5px;
         margin-top: 0px;
         margin-bottom: 0px;
+        order: 2;
       }
     }
   </style>
