@@ -530,7 +530,7 @@ class ReaderViewModel extends ReactiveViewModel {
           });
         });
 
-        if (Date.now() - lastScrollEventTime < 1000) {
+        if (Date.now() - lastScrollEventTime < 400) {
           return;
         }
         lastScrollEventTime = Date.now();
@@ -544,9 +544,9 @@ class ReaderViewModel extends ReactiveViewModel {
           const last = lastScrollTop || 0;
           const delta = cur - last;
           lastScrollTop = cur;
-          if (delta > 10) {
+          if (delta > 3) {
             OnScrollDirection.postMessage('down');
-          } else if (delta < -10) {
+          } else if (delta < -3) {
             OnScrollDirection.postMessage('up');
           }
         } catch (e) {

@@ -60,7 +60,7 @@ class ReaderView extends StackedView<ReaderViewModel> {
     }
 
     Widget sectionHeader = AnimatedContainer(
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 200),
       height: viewModel.scrollUp ? 30 : 0,
       color: context.appColors.surface,
       child: ClipRect(
