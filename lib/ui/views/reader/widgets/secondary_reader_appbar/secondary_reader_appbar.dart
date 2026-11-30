@@ -10,7 +10,6 @@ import 'secondary_reader_appbar_model.dart';
 class SecondaryReaderAppbar extends StackedView<SecondaryReaderAppbarModel> {
   const SecondaryReaderAppbar({
     super.key,
-    required this.isReaderAreaPopupActive,
     required this.onTapBook,
     required this.onTapBibleVersion,
     required this.onTapClose,
@@ -20,7 +19,6 @@ class SecondaryReaderAppbar extends StackedView<SecondaryReaderAppbarModel> {
     this.onToggleLinkedScrolling,
   });
 
-  final bool isReaderAreaPopupActive;
   final Function() onTapBook;
   final Function() onTapBibleVersion;
   final Function() onTapClose;
@@ -53,7 +51,6 @@ class SecondaryReaderAppbar extends StackedView<SecondaryReaderAppbarModel> {
                 Flexible(
                   child: ReaderSelectorBtn(
                     readerArea: Area.secondary,
-                    isActive: isReaderAreaPopupActive,
                     onTapBook: onTapBook,
                     onTapBibleVersion: onTapBibleVersion,
                   ),

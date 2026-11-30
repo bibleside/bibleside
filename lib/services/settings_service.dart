@@ -37,6 +37,7 @@ class SettingsService with ListenableServiceMixin {
   // Bookmarks
   static const _kBookmarks = 'BOOKMARKS';
   static const _kRecentTranslations = 'RECENT_TRANSLATIONS';
+  static const _defaultRecentTranslations = ['OET-RV', 'OET-LV', 'BSB'];
 
   // Reader view specifics
   static const _kTextScaling = 'TEXT_SCALING';
@@ -68,7 +69,7 @@ class SettingsService with ListenableServiceMixin {
   List<String> _bookmarks = [];
   List<String> get bookmarks => _bookmarks;
 
-  List<String> _recentTranslations = ['OET-RV', 'OET-LV', 'BSB'];
+  List<String> _recentTranslations = [..._defaultRecentTranslations];
   List<String> get recentTranslations => _recentTranslations;
 
   double _textScaling = 1.0;
@@ -177,7 +178,7 @@ class SettingsService with ListenableServiceMixin {
 
   Future<List<String>> getRecentTranslations() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    _recentTranslations = prefs.getStringList(_kRecentTranslations) ?? ['OET-RV', 'OET-LV', 'BSB'];
+    _recentTranslations = prefs.getStringList(_kRecentTranslations) ?? [..._defaultRecentTranslations];
     return _recentTranslations;
   }
 

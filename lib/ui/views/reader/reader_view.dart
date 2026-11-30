@@ -44,7 +44,6 @@ class ReaderView extends StackedView<ReaderViewModel> {
               preferredSize: const Size(double.infinity, 60.0),
               child: SafeArea(
                 child: SecondaryReaderAppbar(
-                  isReaderAreaPopupActive: viewModel.isSecondaryReaderAreaPopupActive,
                   onTapBook: () => viewModel.onTapBook(Area.secondary),
                   onTapBibleVersion: () => viewModel.onTapBibleVersion(Area.secondary),
                   onTapClose: viewModel.onTapCloseSecondaryArea,
@@ -92,19 +91,16 @@ class ReaderView extends StackedView<ReaderViewModel> {
                     ),
                   if (viewModel.isSecondaryReaderAreaPopupActive &&
                       !(viewModel.isPrimaryReaderAreaPopupActive))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 0),
-                      child: Align(
-                        alignment: shouldSwitchToWideLayout(context)
-                            ? Alignment.bottomCenter
-                            : Alignment.topCenter,
-                        child: ReaderAreaPopup(
-                          readerArea: Area.secondary,
-                          onClosePopup: () =>
-                              viewModel.onTapBibleVersion(Area.secondary),
-                          onSelectTranslation: (t) => viewModel
-                              .onChangeTranslationInline(Area.secondary, t),
-                        ),
+                    Align(
+                      alignment: shouldSwitchToWideLayout(context)
+                          ? Alignment.bottomCenter
+                          : Alignment.topCenter,
+                      child: ReaderAreaPopup(
+                        readerArea: Area.secondary,
+                        onClosePopup: () =>
+                            viewModel.onTapBibleVersion(Area.secondary),
+                        onSelectTranslation: (t) => viewModel
+                            .onChangeTranslationInline(Area.secondary, t),
                       ),
                     ),
                   if (viewModel.isPrimaryReaderAreaPopupActive &&
@@ -122,19 +118,17 @@ class ReaderView extends StackedView<ReaderViewModel> {
                 ],
               ),
             ),
-            if (viewModel.showSecondaryArea) //is there a secondary appbar?
-              // Tablet: side-by-side, Phone: secondary on top via Stack overlay + primary bottom.
-              //TODO: allow multiple screens (teriary, quaternary, etc) and make this more dynamic instead of just primary vs secondary
+            if (viewModel.showSecondaryArea)
+              // Wide: both appbars side by side. Phone portrait: the secondary appbar is in appBar.
+              // TODO: support more than two reader areas (tertiary, quaternary, etc).
               shouldSwitchToWideLayout(context)
                   ? Row(
                       children: [
                         Expanded(
-                          //Primary
+                          // Primary
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: PrimaryReaderAppbar(
-                              isReaderAreaPopupActive:
-                                  viewModel.isPrimaryReaderAreaPopupActive,
                               onTapSearch: viewModel.onTapSearch,
                               onTapBook: () =>
                                   viewModel.onTapBook(Area.primary),
@@ -144,12 +138,10 @@ class ReaderView extends StackedView<ReaderViewModel> {
                           ),
                         ),
                         Expanded(
-                          //Secondary
+                          // Secondary
                           child: Align(
                             alignment: Alignment.centerRight,
                             child: SecondaryReaderAppbar(
-                              isReaderAreaPopupActive:
-                                  viewModel.isSecondaryReaderAreaPopupActive,
                               onTapBook: () =>
                                   viewModel.onTapBook(Area.secondary),
                               onTapBibleVersion: () =>
@@ -168,9 +160,7 @@ class ReaderView extends StackedView<ReaderViewModel> {
                       ],
                     )
                   : PrimaryReaderAppbar(
-                      //if phone in portait
-                      isReaderAreaPopupActive:
-                          viewModel.isPrimaryReaderAreaPopupActive,
+                      // Phone portrait
                       onTapSearch: viewModel.onTapSearch,
                       onTapBook: () => viewModel.onTapBook(Area.primary),
                       onTapBibleVersion: () =>
@@ -183,9 +173,8 @@ class ReaderView extends StackedView<ReaderViewModel> {
                       onToggleLinkedScrolling:
                           viewModel.onToggleLinkedScrolling,
                     )
-            else //no secondary appbar, just show the primary appbar regardless of screen size or orientation
+            else // No secondary area: only the primary appbar, at any width.
               PrimaryReaderAppbar(
-                isReaderAreaPopupActive: viewModel.isPrimaryReaderAreaPopupActive,
                 onTapSearch: viewModel.onTapSearch,
                 onTapBook: () => viewModel.onTapBook(Area.primary),
                 onTapBibleVersion: () => viewModel.onTapBibleVersion(Area.primary),

@@ -11,13 +11,11 @@ class ReaderSelectorBtn extends StackedView<ReaderSelectorBtnModel> {
   const ReaderSelectorBtn({
     super.key,
     required this.readerArea,
-    required this.isActive,
     required this.onTapBook,
     required this.onTapBibleVersion,
   });
 
   final Area readerArea;
-  final bool isActive;
   final Function() onTapBook;
   final Function() onTapBibleVersion;
 

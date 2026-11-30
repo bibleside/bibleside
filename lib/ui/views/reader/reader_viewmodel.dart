@@ -54,6 +54,11 @@ class ReaderViewModel extends ReactiveViewModel {
   Future<void> initilize() async {
     setBusy(true);
     await setupWebviewController();
+    await _reloadReaderAreas();
+    setBusy(false);
+  }
+
+  Future<void> _reloadReaderAreas() async {
     await _biblesService.reloadBiblesJson();
 
     String primaryAreaHTML = await _readerService.getReaderBookHTML(
@@ -82,7 +87,6 @@ class ReaderViewModel extends ReactiveViewModel {
       showSecondaryArea,
       linkReaderAreaScrolling,
     );
-    setBusy(false);
   }
 
   Future<void> setupWebviewController() async {
@@ -479,8 +483,7 @@ class ReaderViewModel extends ReactiveViewModel {
     } else {
       areaId = 'secondaryReader';
     }
-    // jsonEncode produces a properly escaped JS string literal (quotes, newlines,
-    // backslashes all safely escaped) so we can assign it directly.
+    // jsonEncode makes a safely escaped JS string literal.
     final encoded = jsonEncode(htmlContent);
     await webviewController.runJavaScript('document.getElementById("$areaId").innerHTML = $encoded;');
     rebuildUi();
@@ -640,36 +643,8 @@ class ReaderViewModel extends ReactiveViewModel {
       await _settingsService.setSecondaryAreaBible(translation);
     }
 
-    // Full reload using the same path as initialization — most reliable approach.
-    await _biblesService.reloadBiblesJson();
-
-    String primaryAreaHTML = await _readerService.getReaderBookHTML(
-      Area.primary,
-      viewBy,
-      primaryAreaBible,
-      bookCode,
-      bookmarks,
-      showMarks,
-      showChaptersAndVerses,
-    );
-
-    String secondaryAreaHTML = await _readerService.getReaderBookHTML(
-      Area.secondary,
-      viewBy,
-      secondaryAreaBible,
-      bookCode,
-      bookmarks,
-      showMarks,
-      showChaptersAndVerses,
-    );
-
-    await initilizeReaderWebview(
-      primaryAreaHTML,
-      secondaryAreaHTML,
-      showSecondaryArea,
-      linkReaderAreaScrolling,
-    );
-
+    // Full reload, as on start-up.
+    await _reloadReaderAreas();
     rebuildUi();
   }
 
