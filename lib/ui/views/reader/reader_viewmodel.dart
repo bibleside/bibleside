@@ -615,11 +615,9 @@ class ReaderViewModel extends ReactiveViewModel {
   }
 
   Future<void> onEnableSecondaryArea() async {
-    await _settingsService.setSecondaryAreaBible('OET-LV');
     await _settingsService.setShowSecondaryArea(true);
-    await toggleSecondaryAreaHTML(true);
     // Full reload so the secondary area content renders correctly.
-    await onChangeTranslationInline(Area.secondary, 'OET-LV');
+    await onChangeTranslationInline(Area.secondary, secondaryAreaBible);
   }
 
   void onToggleSecondaryArea() async {
