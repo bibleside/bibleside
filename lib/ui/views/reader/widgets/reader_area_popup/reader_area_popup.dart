@@ -43,70 +43,78 @@ class ReaderAreaPopup extends StackedView<ReaderAreaPopupModel> {
               ),
             ),
           ),
-          ...viewModel.recentTranslations.map((translation) {
-            final isSelected = readerArea == Area.primary
-                ? viewModel.primaryBible == translation
-                : viewModel.secondaryBible == translation;
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: viewModel.recentTranslations.map((translation) {
+                  final isSelected = readerArea == Area.primary
+                      ? viewModel.primaryBible == translation
+                      : viewModel.secondaryBible == translation;
 
-            final isSelectedByOther = viewModel.showSecondaryArea &&
-                !isSelected &&
-                (readerArea == Area.primary
-                    ? viewModel.secondaryBible == translation
-                    : viewModel.primaryBible == translation);
+                  final isSelectedByOther = viewModel.showSecondaryArea &&
+                      !isSelected &&
+                      (readerArea == Area.primary
+                          ? viewModel.secondaryBible == translation
+                          : viewModel.primaryBible == translation);
 
-            return Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: () {
-                  onSelectTranslation(translation);
-                  onClosePopup();
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: (isSelected || isSelectedByOther)
-                        ? context.appColors.readerSelectorBackground
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(8.0),
-                  ),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            translation,
-                            style: TextStyle(
-                              color: context.appColors.textOnDark,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: -0.1,
+                  return Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: () {
+                        onSelectTranslation(translation);
+                        onClosePopup();
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: (isSelected || isSelectedByOther)
+                              ? context.appColors.readerSelectorBackground
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                        padding:
+                            const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  translation,
+                                  style: TextStyle(
+                                    color: context.appColors.textOnDark,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: -0.1,
+                                  ),
+                                ),
+                                Text(
+                                  '${bibleVersionsMapping[translation]}',
+                                  style: TextStyle(
+                                    color: context.appColors.textOnDark
+                                        .withAlpha(180),
+                                    fontSize: 10.0,
+                                    letterSpacing: -0.1,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          Text(
-                            '${bibleVersionsMapping[translation]}',
-                            style: TextStyle(
-                              color: context.appColors.textOnDark
-                                  .withAlpha(180),
-                              fontSize: 10.0,
-                              letterSpacing: -0.1,
-                            ),
-                          ),
-                        ],
+                            if (isSelected)
+                              PhosphorIcon(
+                                PhosphorIconsBold.check,
+                                color: context.appColors.iconOnDark,
+                                size: 16.0,
+                              )
+                          ],
+                        ),
                       ),
-                      if (isSelected)
-                        PhosphorIcon(
-                          PhosphorIconsBold.check,
-                          color: context.appColors.iconOnDark,
-                          size: 16.0,
-                        )
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                }).toList(),
               ),
-            );
-          }).toList(),
+            ),
+          ),
           Material(
             type: MaterialType.transparency,
             child: InkWell(
