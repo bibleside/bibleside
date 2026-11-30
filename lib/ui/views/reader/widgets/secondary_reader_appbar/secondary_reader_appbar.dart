@@ -46,31 +46,35 @@ class SecondaryReaderAppbar extends StackedView<SecondaryReaderAppbarModel> {
             width: 52,
             height: 29,
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ReaderSelectorBtn(
-                readerArea: Area.secondary,
-                isActive: isReaderAreaPopupActive,
-                onTapBook: onTapBook,
-                onTapBibleVersion: onTapBibleVersion,
-              ),
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  onTap: onTapClose,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 9.0),
-                    child: PhosphorIcon(
-                      PhosphorIconsBold.x,
-                      color: context.appColors.iconOnDark,
-                      size: 20.0,
-                      semanticLabel: 'Close',
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: ReaderSelectorBtn(
+                    readerArea: Area.secondary,
+                    isActive: isReaderAreaPopupActive,
+                    onTapBook: onTapBook,
+                    onTapBibleVersion: onTapBibleVersion,
+                  ),
+                ),
+                Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: onTapClose,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 9.0),
+                      child: PhosphorIcon(
+                        PhosphorIconsBold.x,
+                        color: context.appColors.iconOnDark,
+                        size: 20.0,
+                        semanticLabel: 'Close',
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           Row(
             mainAxisSize: MainAxisSize.min,

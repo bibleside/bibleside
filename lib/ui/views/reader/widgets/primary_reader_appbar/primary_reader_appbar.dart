@@ -57,32 +57,36 @@ class PrimaryReaderAppbar extends StackedView<PrimaryReaderAppbarModel> {
                 ),
               ),
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ReaderSelectorBtn(
-                  readerArea: Area.primary,
-                  isActive: isReaderAreaPopupActive,
-                  onTapBook: onTapBook,
-                  onTapBibleVersion: onTapBibleVersion,
-                ),
-                if (onTapAddSecondary != null)
-                  Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      onTap: onTapAddSecondary,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 9.0),
-                        child: PhosphorIcon(
-                          PhosphorIconsBold.plus,
-                          color: context.appColors.iconOnDark,
-                          size: 20.0,
-                          semanticLabel: 'Add secondary',
+            Flexible(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: ReaderSelectorBtn(
+                      readerArea: Area.primary,
+                      isActive: isReaderAreaPopupActive,
+                      onTapBook: onTapBook,
+                      onTapBibleVersion: onTapBibleVersion,
+                    ),
+                  ),
+                  if (onTapAddSecondary != null)
+                    Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        onTap: onTapAddSecondary,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 9.0),
+                          child: PhosphorIcon(
+                            PhosphorIconsBold.plus,
+                            color: context.appColors.iconOnDark,
+                            size: 20.0,
+                            semanticLabel: 'Add secondary',
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
