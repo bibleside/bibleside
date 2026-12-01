@@ -132,18 +132,15 @@ class ReaderViewModel extends ReactiveViewModel {
             final chap = int.tryParse(parts[1]) ?? chapterNumber;
             _setTopVerse(data['area'], chap, 1);
           }
-          rebuildUi();
         },
       )
       ..addJavaScriptChannel(
         'OnScrollDirection',
         onMessageReceived: (message) async {
           if (message.message == 'down') {
-            scrollUp = false;
-            rebuildUi();
+            _setScrollUp(false);
           } else if (message.message == 'up') {
-            scrollUp = true;
-            rebuildUi();
+            _setScrollUp(true);
           }
         },
       )
@@ -477,13 +474,13 @@ class ReaderViewModel extends ReactiveViewModel {
 
     var elements = null;
     var handleScroll = null;
-    var lastScrollEventTime = Date.now();
 
     document.addEventListener("DOMContentLoaded", () => {
       const container = document.getElementById("container");
       elements = [...container.querySelectorAll(".scrollable")];
 
-      var lastScrollTop = 0;
+      // Per reader area, so one area's scrolling doesn't skew or throttle the other's.
+      const barScrollState = new Map();
 
       const syncScroll = (scrolledEle, ele) => {
         const scrolledPercent = scrolledEle.scrollTop / (scrolledEle.scrollHeight - scrolledEle.clientHeight);
@@ -529,17 +526,18 @@ class ReaderViewModel extends ReactiveViewModel {
       // Feeds the section-heading bar whether or not scrolling is linked.
       const handleBarScroll = (e) => {
         const scrolledEle = e.target;
-        if (Date.now() - lastScrollEventTime < 400) {
+        const state = barScrollState.get(scrolledEle);
+        if (Date.now() - state.lastEventTime < 400) {
           return;
         }
-        lastScrollEventTime = Date.now();
+        state.lastEventTime = Date.now();
 
         // determine scroll direction and notify Flutter
         try {
           const cur = scrolledEle.scrollTop || 0;
-          const last = lastScrollTop || 0;
+          const last = state.lastScrollTop || 0;
           const delta = cur - last;
-          lastScrollTop = cur;
+          state.lastScrollTop = cur;
           if (delta > 3) {
             OnScrollDirection.postMessage('down');
           } else if (delta < -3) {
@@ -570,6 +568,7 @@ class ReaderViewModel extends ReactiveViewModel {
       };
 
       elements.forEach((ele) => {
+        barScrollState.set(ele, { lastScrollTop: 0, lastEventTime: Date.now() });
         ele.addEventListener("scroll", handleBarScroll);
       });
       
@@ -583,6 +582,11 @@ class ReaderViewModel extends ReactiveViewModel {
       ${linkReaderAreaScrolling == false ? """
         document.getElementById("$secondaryScrollToId").scrollIntoView({behavior: "smooth"});
       """ : ""}
+
+      // The jump to the saved place is not a scroll down.
+      elements.forEach((ele) => {
+        barScrollState.get(ele).lastScrollTop = ele.scrollTop;
+      });
 
       document.body.className = '$themeName visible';
     });
@@ -680,15 +684,23 @@ class ReaderViewModel extends ReactiveViewModel {
     super.dispose();
   }
 
-  // Only the primary area saves the reading place.
+  // Only the primary area saves the reading place (SettingsService then rebuilds); the secondary's rebuilds here.
   void _setTopVerse(String area, int chapter, int verse) {
     if (area == 'secondary') {
+      if (chapter == _secondaryChapter && verse == _secondaryVerse) return;
       _secondaryChapter = chapter;
       _secondaryVerse = verse;
+      rebuildUi();
       return;
     }
-    _biblesService.setChapter(chapter);
-    _biblesService.setVerse(verse);
+    if (chapter != chapterNumber) _biblesService.setChapter(chapter);
+    if (verse != verseNumber) _biblesService.setVerse(verse);
+  }
+
+  void _setScrollUp(bool value) {
+    if (value == scrollUp) return;
+    scrollUp = value;
+    rebuildUi();
   }
 
   Future<void> setBookmark(String bookmarkId) async {
