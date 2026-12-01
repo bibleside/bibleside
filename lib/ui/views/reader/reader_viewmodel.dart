@@ -50,7 +50,7 @@ class ReaderViewModel extends ReactiveViewModel {
 
   bool isPrimaryReaderAreaPopupActive = false;
   bool isSecondaryReaderAreaPopupActive = false;
-  bool scrollUp = false;
+  bool scrollUp = true;
   String aboveSectionHeader =
       ''; // sectionHeader earlier in the Bible (so if current is 1:10, this could be the section header for 1:1-1:9 for example)
   String currentSectionHeader = '';
