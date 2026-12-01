@@ -514,7 +514,11 @@ class ReaderViewModel extends ReactiveViewModel {
             ele.addEventListener("scroll", handleScroll);
           });
         });
+      };
 
+      // Feeds the section-heading bar whether or not scrolling is linked.
+      const handleBarScroll = (e) => {
+        const scrolledEle = e.target;
         if (Date.now() - lastScrollEventTime < 400) {
           return;
         }
@@ -554,6 +558,10 @@ class ReaderViewModel extends ReactiveViewModel {
           // ignore any errors computing top id
         }
       };
+
+      elements.forEach((ele) => {
+        ele.addEventListener("scroll", handleBarScroll);
+      });
       
       ${linkReaderAreaScrolling == true ? """
         elements.forEach((ele) => {
