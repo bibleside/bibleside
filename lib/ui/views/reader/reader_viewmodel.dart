@@ -56,8 +56,9 @@ class ReaderViewModel extends ReactiveViewModel {
   int? _secondaryChapter;
   int? _secondaryVerse;
 
-  // Same area as TopReaderAppbarModel.getSectionPrimaryORSecondary picks: primary if OET-RV, else the open secondary.
-  bool get sectionBarShowsSecondary => primaryAreaBible != 'OET-RV' && showSecondaryArea;
+  // The bar follows the OET-RV area (the primary if both are), else the primary.
+  bool get sectionBarShowsSecondary =>
+      primaryAreaBible != 'OET-RV' && showSecondaryArea && secondaryAreaBible == 'OET-RV';
   int get sectionBarChapter => sectionBarShowsSecondary ? _secondaryChapter ?? chapterNumber : chapterNumber;
   int get sectionBarVerse => sectionBarShowsSecondary ? _secondaryVerse ?? verseNumber : verseNumber;
 

@@ -4,14 +4,8 @@ import '../../../../../common/oet_rv_section_headings.dart';
 
 class TopReaderAppbarModel extends BaseViewModel {
   String getSectionPrimaryORSecondary(String primaryVersion, String? secondaryVersion, String book, int chapter, int verse) {
-    if (primaryVersion == 'OET-RV') {
-      return getSectionIfRV(primaryVersion, book, chapter, verse);
-    }
-    return getSectionIfRV(secondaryVersion ?? '', book, chapter, verse);
-  }
-
-  String getSectionIfRV(String version, String book, int chapter, int verse) {
-    if (version == 'OET-RV') {
+    // The reader view passes the chapter and verse of the area this describes.
+    if (primaryVersion == 'OET-RV' || secondaryVersion == 'OET-RV') {
       return getSection(book, chapter, verse);
     }
     return '$chapter:$verse';
