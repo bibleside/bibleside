@@ -62,7 +62,7 @@ class SecondaryReaderAppbar extends StackedView<SecondaryReaderAppbarModel> {
                   child: InkWell(
                     onTap: onTapClose,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 9.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 9.0),
                       child: PhosphorIcon(
                         PhosphorIconsBold.x,
                         color: context.appColors.iconOnDark,
