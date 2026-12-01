@@ -563,11 +563,26 @@ class ReaderViewModel extends ReactiveViewModel {
         }
       };
 
+      // Takes the area's position as the baseline once its opening scroll has stopped.
+      const settleAfterRest = (ele) => {
+        const state = barScrollState.get(ele);
+        clearTimeout(state.restTimer);
+        state.restTimer = setTimeout(() => {
+          state.lastScrollTop = ele.scrollTop;
+          state.settled = true;
+        }, 400);
+      };
+
       // Feeds the section-heading bar whether or not scrolling is linked.
       const handleBarScroll = (e) => {
         const scrolledEle = e.target;
         const state = barScrollState.get(scrolledEle);
-        // Unmoved since the last post, e.g. the scroll event from the jump to the saved place.
+        // The opening scroll (instant, smooth or synced) is not the reader scrolling down.
+        if (!state.settled) {
+          settleAfterRest(scrolledEle);
+          return;
+        }
+        // Unmoved since the last post.
         if (scrolledEle.scrollTop === state.lastScrollTop) {
           return;
         }
@@ -581,7 +596,7 @@ class ReaderViewModel extends ReactiveViewModel {
       };
 
       elements.forEach((ele) => {
-        barScrollState.set(ele, { lastScrollTop: 0, lastEventTime: Date.now() });
+        barScrollState.set(ele, { lastScrollTop: 0, lastEventTime: Date.now(), settled: false });
         ele.addEventListener("scroll", handleBarScroll);
       });
       
@@ -596,10 +611,7 @@ class ReaderViewModel extends ReactiveViewModel {
         document.getElementById("$secondaryScrollToId").scrollIntoView({behavior: "smooth"});
       """ : ""}
 
-      // The jump to the saved place is not a scroll down.
-      elements.forEach((ele) => {
-        barScrollState.get(ele).lastScrollTop = ele.scrollTop;
-      });
+      elements.forEach(settleAfterRest);
 
       document.body.className = '$themeName visible';
     });
