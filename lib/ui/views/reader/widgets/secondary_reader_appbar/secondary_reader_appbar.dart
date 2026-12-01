@@ -40,10 +40,12 @@ class SecondaryReaderAppbar extends StackedView<SecondaryReaderAppbarModel> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(
-            width: 52,
-            height: 29,
-          ),
+          // Balances the empty space after the close button when there's no menu
+          if (onTapMenu == null)
+            const SizedBox(
+              width: 52,
+              height: 29,
+            ),
           Flexible(
             child: Row(
               mainAxisSize: MainAxisSize.min,
