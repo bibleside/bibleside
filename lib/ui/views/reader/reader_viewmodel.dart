@@ -138,8 +138,10 @@ class ReaderViewModel extends ReactiveViewModel {
               _biblesService.setChapter(chap);
               _biblesService.setVerse(verse);
             } else if (parts.length == 2) {
+              // Chapter id: start at its first verse, which always exists.
               final chap = int.tryParse(parts[1]) ?? chapterNumber;
               _biblesService.setChapter(chap);
+              _biblesService.setVerse(1);
             }
           } catch (e) {
             final rawId = message.message;
