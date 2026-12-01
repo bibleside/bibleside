@@ -52,6 +52,15 @@ class ReaderViewModel extends ReactiveViewModel {
   bool isSecondaryReaderAreaPopupActive = false;
   bool scrollUp = true;
 
+  // The secondary area's top verse, shown by the bar but never saved.
+  int? _secondaryChapter;
+  int? _secondaryVerse;
+
+  // Same area as TopReaderAppbarModel.getSectionPrimaryORSecondary picks: primary if OET-RV, else the open secondary.
+  bool get sectionBarShowsSecondary => primaryAreaBible != 'OET-RV' && showSecondaryArea;
+  int get sectionBarChapter => sectionBarShowsSecondary ? _secondaryChapter ?? chapterNumber : chapterNumber;
+  int get sectionBarVerse => sectionBarShowsSecondary ? _secondaryVerse ?? verseNumber : verseNumber;
+
   Future<void> initilize() async {
     setBusy(true);
     await setupWebviewController();
@@ -60,6 +69,9 @@ class ReaderViewModel extends ReactiveViewModel {
   }
 
   Future<void> _reloadReaderAreas() async {
+    // Both areas reopen at the saved place.
+    _secondaryChapter = null;
+    _secondaryVerse = null;
     await _biblesService.reloadBiblesJson();
 
     String primaryAreaHTML = await _readerService.getReaderBookHTML(
@@ -114,13 +126,11 @@ class ReaderViewModel extends ReactiveViewModel {
           if (parts.length >= 3) {
             final chap = int.tryParse(parts[1]) ?? chapterNumber;
             final verse = int.tryParse(parts[2]) ?? verseNumber;
-            _biblesService.setChapter(chap);
-            _biblesService.setVerse(verse);
+            _setTopVerse(data['area'], chap, verse);
           } else if (parts.length == 2) {
             // Chapter id: start at its first verse, which always exists.
             final chap = int.tryParse(parts[1]) ?? chapterNumber;
-            _biblesService.setChapter(chap);
-            _biblesService.setVerse(1);
+            _setTopVerse(data['area'], chap, 1);
           }
           rebuildUi();
         },
@@ -678,6 +688,17 @@ class ReaderViewModel extends ReactiveViewModel {
   void dispose() {
     webviewController.clearCache();
     super.dispose();
+  }
+
+  // Only the primary area saves the reading place.
+  void _setTopVerse(String area, int chapter, int verse) {
+    if (area == 'secondary') {
+      _secondaryChapter = chapter;
+      _secondaryVerse = verse;
+      return;
+    }
+    _biblesService.setChapter(chapter);
+    _biblesService.setVerse(verse);
   }
 
   Future<void> setBookmark(String bookmarkId) async {
