@@ -497,16 +497,17 @@ class ReaderViewModel extends ReactiveViewModel {
         });
       };
 
+      // The verse on the line where scrollIntoView puts a verse (under the scroll padding), so reopening it reports it again.
       const getTopVisibleId = (container, prefix) => {
         const items = container.querySelectorAll('[id^="' + prefix + '"]');
+        const line = container.getBoundingClientRect().top + (parseFloat(getComputedStyle(container).scrollPaddingTop) || 0) + 2;
         let topId = null;
-        let minOffset = Infinity;
-        const cRect = container.getBoundingClientRect();
+        let topY = -Infinity;
         items.forEach((it) => {
-          const r = it.getBoundingClientRect();
-          const offset = r.top - cRect.top;
-          if (offset >= -10 && offset < minOffset) {
-            minOffset = offset;
+          const y = Math.round(it.getBoundingClientRect().top);
+          // The lowest start at or above the line; verses sharing a line keep the first.
+          if (y <= line && y > topY) {
+            topY = y;
             topId = it.id;
           }
         });
