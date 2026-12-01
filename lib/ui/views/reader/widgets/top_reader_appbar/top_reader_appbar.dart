@@ -26,31 +26,26 @@ class TopReaderAppbar extends StackedView<TopReaderAppbarModel> {
     TopReaderAppbarModel viewModel,
     Widget? child,
   ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Container(
-          height: 30,
-          width: MediaQuery.of(context).size.width,
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          decoration: BoxDecoration(
-            color: context.appColors.surface,
-          ),
-          child: Center(
-            child: Text(
-              viewModel.getSectionPrimaryORSecondary(primaryVersion, secondaryVersion, book, chapter, verse),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 15.0,
-                color: context.appColors.textOnDark,
-                fontWeight: FontWeight.bold,
-                letterSpacing: -0.1,
-              ),
-            ),
+    return Container(
+      height: 30,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      decoration: BoxDecoration(
+        color: context.appColors.surface,
+      ),
+      child: Center(
+        child: Text(
+          viewModel.getSectionPrimaryORSecondary(primaryVersion, secondaryVersion, book, chapter, verse),
+          overflow: TextOverflow.ellipsis,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 15.0,
+            color: context.appColors.textOnDark,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -0.1,
           ),
         ),
-      ],
+      ),
     );
   }
 

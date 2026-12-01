@@ -81,8 +81,6 @@ class ReaderView extends StackedView<ReaderViewModel> {
             )
           : null,
       body: SafeArea(
-        left: false,
-        right: false,
         child: Column(
           children: [
             if (!sectionHeaderAtBottom) sectionHeader,
