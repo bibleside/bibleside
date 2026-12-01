@@ -5,11 +5,8 @@ import '../../../../../common/themes.dart';
 import 'top_reader_appbar_model.dart';
 
 class TopReaderAppbar extends StackedView<TopReaderAppbarModel> {
-  TopReaderAppbar({
+  const TopReaderAppbar({
     super.key,
-    this.isReaderAreaPopupActive = true,
-    required this.onTapBook,
-    required this.onTapBibleVersion,
     required this.book,
     required this.chapter,
     required this.verse,
@@ -17,9 +14,6 @@ class TopReaderAppbar extends StackedView<TopReaderAppbarModel> {
     required this.secondaryVersion,
   });
 
-  final bool isReaderAreaPopupActive;
-  final Function() onTapBook;
-  final Function() onTapBibleVersion;
   final String book;
   final int chapter;
   final int verse;

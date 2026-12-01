@@ -51,9 +51,6 @@ class ReaderViewModel extends ReactiveViewModel {
   bool isPrimaryReaderAreaPopupActive = false;
   bool isSecondaryReaderAreaPopupActive = false;
   bool scrollUp = true;
-  String aboveSectionHeader =
-      ''; // sectionHeader earlier in the Bible (so if current is 1:10, this could be the section header for 1:1-1:9 for example)
-  String currentSectionHeader = '';
 
   Future<void> initilize() async {
     setBusy(true);
@@ -106,53 +103,24 @@ class ReaderViewModel extends ReactiveViewModel {
           await setBookmark(message.message);
         },
       )
-      // ..addJavaScriptChannel(
-      //   'onScrolltoNewSection',
-      //   onMessageReceived: (message) async {
-      //     log('<onScrolltoNewSection> ${message.message}');
-      //     if (!scrollUp) { // if scroll down, section passed should be new section header
-      //       aboveSectionHeader = currentSectionHeader;
-      //       currentSectionHeader = message.message;
-      //     }
-      //     if (scrollUp && message.message == currentSectionHeader) { // if scroll up one section, section header should be the earlier section header
-      //       currentSectionHeader = aboveSectionHeader;
-      //     }
-      //     else if (scrollUp && message.message != currentSectionHeader) { // if scroll up multiple sections, only have next version's section header // TODO: make it show the right section header. perhaps make aboveSectionHeader a stack? will only work if already scrolled down past the section header
-      //       currentSectionHeader = message.message; // will update to section below section shown
-      //     }
-      //     rebuildUi();
-      //   },
-      // )
       ..addJavaScriptChannel(
         'OnScrollEvent',
         onMessageReceived: (message) async {
           //log('<OnScrollEvent> ${message.message}');
-          try {
-            final data = jsonDecode(message.message);
-            final rawId = data['id'] ?? message.message;
-            final cleaned = rawId.replaceAll('primary-', '').replaceAll('secondary-', '');
-            final parts = cleaned.split('-');
-            if (parts.length >= 3) {
-              final chap = int.tryParse(parts[1]) ?? chapterNumber;
-              final verse = int.tryParse(parts[2]) ?? verseNumber;
-              _biblesService.setChapter(chap);
-              _biblesService.setVerse(verse);
-            } else if (parts.length == 2) {
-              // Chapter id: start at its first verse, which always exists.
-              final chap = int.tryParse(parts[1]) ?? chapterNumber;
-              _biblesService.setChapter(chap);
-              _biblesService.setVerse(1);
-            }
-          } catch (e) {
-            final rawId = message.message;
-            final cleaned = rawId.replaceAll('primary-', '').replaceAll('secondary-', '');
-            final parts = cleaned.split('-');
-            if (parts.length >= 3) {
-              final chap = int.tryParse(parts[1]) ?? chapterNumber;
-              final verse = int.tryParse(parts[2]) ?? verseNumber;
-              _biblesService.setChapter(chap);
-              _biblesService.setVerse(verse);
-            }
+          final data = jsonDecode(message.message);
+          final String rawId = data['id'];
+          final cleaned = rawId.replaceAll('primary-', '').replaceAll('secondary-', '');
+          final parts = cleaned.split('-');
+          if (parts.length >= 3) {
+            final chap = int.tryParse(parts[1]) ?? chapterNumber;
+            final verse = int.tryParse(parts[2]) ?? verseNumber;
+            _biblesService.setChapter(chap);
+            _biblesService.setVerse(verse);
+          } else if (parts.length == 2) {
+            // Chapter id: start at its first verse, which always exists.
+            final chap = int.tryParse(parts[1]) ?? chapterNumber;
+            _biblesService.setChapter(chap);
+            _biblesService.setVerse(1);
           }
           rebuildUi();
         },
@@ -521,9 +489,24 @@ class ReaderViewModel extends ReactiveViewModel {
         });
       };
 
+      const getTopVisibleId = (container, prefix) => {
+        const items = container.querySelectorAll('[id^="' + prefix + '"]');
+        let topId = null;
+        let minOffset = Infinity;
+        const cRect = container.getBoundingClientRect();
+        items.forEach((it) => {
+          const r = it.getBoundingClientRect();
+          const offset = r.top - cRect.top;
+          if (offset >= -10 && offset < minOffset) {
+            minOffset = offset;
+            topId = it.id;
+          }
+        });
+        return topId;
+      };
+
       handleScroll = (e) => {
         const scrolledEle = e.target;
-        
         elements.filter((item) => item !== scrolledEle).forEach((ele) => {
           ele.removeEventListener("scroll", handleScroll);
           syncScroll(scrolledEle, ele);
@@ -536,9 +519,6 @@ class ReaderViewModel extends ReactiveViewModel {
           return;
         }
         lastScrollEventTime = Date.now();
-
-        // determine if pass a section header and if so, send a message to Flutter to display the section header in the top app bar
-        const sectionHeaders = scrolledEle.getElementsByClassName('section-box');
 
         // determine scroll direction and notify Flutter
         try {
@@ -559,21 +539,6 @@ class ReaderViewModel extends ReactiveViewModel {
         // determine the top-visible verse id inside the scrolled reader area and notify Flutter
         try {
           const areaPrefix = scrolledEle.id === 'primaryReader' ? 'primary-' : 'secondary-';
-          function getTopVisibleId(container, prefix) {
-            const items = container.querySelectorAll('[id^="' + prefix + '"]');
-            let topId = null;
-            let minOffset = Infinity;
-            const cRect = container.getBoundingClientRect();
-            items.forEach((it) => {
-              const r = it.getBoundingClientRect();
-              const offset = r.top - cRect.top;
-              if (offset >= -10 && offset < minOffset) {
-                minOffset = offset;
-                topId = it.id;
-              }
-            });
-            return topId;
-          }
           const topId = getTopVisibleId(scrolledEle, areaPrefix);
           if (topId) {
             try {
