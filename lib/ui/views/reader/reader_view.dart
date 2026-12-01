@@ -1,5 +1,3 @@
-// import 'dart:nativewrappers/_internal/vm/lib/math_patch.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -40,24 +38,12 @@ class ReaderView extends StackedView<ReaderViewModel> {
       statusBarColor: context.appColors.surface,
     ));
 
-    final bool isPhonePortrait = !shouldSwitchToWideLayout(context);
     final bool primaryHasRV = viewModel.primaryAreaBible == 'OET-RV';
     final bool secondaryHasRV = viewModel.showSecondaryArea && viewModel.secondaryAreaBible == 'OET-RV';
 
-    bool sectionHeaderAtBottom = false;
-    if (isPhonePortrait) {
-      if (!viewModel.showSecondaryArea) {
-        sectionHeaderAtBottom = false;
-      } else if (primaryHasRV && secondaryHasRV) {
-        sectionHeaderAtBottom = false;
-      } else if (primaryHasRV) {
-        sectionHeaderAtBottom = true;
-      } else if (secondaryHasRV) {
-        sectionHeaderAtBottom = false;
-      } else {
-        sectionHeaderAtBottom = false;
-      }
-    }
+    // Phone portrait puts the primary appbar at the bottom, so the bar joins it when only the primary is OET-RV.
+    final bool sectionHeaderAtBottom =
+        !shouldSwitchToWideLayout(context) && viewModel.showSecondaryArea && primaryHasRV && !secondaryHasRV;
 
     Widget sectionHeader = AnimatedContainer(
       duration: const Duration(milliseconds: 200),
@@ -69,9 +55,6 @@ class ReaderView extends StackedView<ReaderViewModel> {
           maxHeight: 30,
           alignment: Alignment.topCenter,
           child: TopReaderAppbar(
-            onTapBook: () => viewModel.onTapBook(Area.primary),
-            onTapBibleVersion: () =>
-                viewModel.onTapBibleVersion(Area.primary),
             book: viewModel.bookCode,
             chapter: viewModel.chapterNumber,
             verse: viewModel.verseNumber,
