@@ -56,8 +56,8 @@ class ReaderView extends StackedView<ReaderViewModel> {
           alignment: Alignment.topCenter,
           child: TopReaderAppbar(
             book: viewModel.bookCode,
-            chapter: viewModel.chapterNumber,
-            verse: viewModel.verseNumber,
+            chapter: viewModel.sectionBarChapter,
+            verse: viewModel.sectionBarVerse,
             primaryVersion: viewModel.primaryAreaBible,
             secondaryVersion: viewModel.showSecondaryArea ? viewModel.secondaryAreaBible : null,
           ),
