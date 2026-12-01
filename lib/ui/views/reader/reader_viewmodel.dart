@@ -523,13 +523,9 @@ class ReaderViewModel extends ReactiveViewModel {
         });
       };
 
-      // Feeds the section-heading bar whether or not scrolling is linked.
-      const handleBarScroll = (e) => {
-        const scrolledEle = e.target;
+      // Tells Flutter the area's scroll direction and top verse.
+      const postBarScroll = (scrolledEle) => {
         const state = barScrollState.get(scrolledEle);
-        if (Date.now() - state.lastEventTime < 400) {
-          return;
-        }
         state.lastEventTime = Date.now();
 
         // determine scroll direction and notify Flutter
@@ -565,6 +561,23 @@ class ReaderViewModel extends ReactiveViewModel {
         } catch (err) {
           // ignore any errors computing top id
         }
+      };
+
+      // Feeds the section-heading bar whether or not scrolling is linked.
+      const handleBarScroll = (e) => {
+        const scrolledEle = e.target;
+        const state = barScrollState.get(scrolledEle);
+        // Unmoved since the last post, e.g. the scroll event from the jump to the saved place.
+        if (scrolledEle.scrollTop === state.lastScrollTop) {
+          return;
+        }
+        // The throttle drops the last events, so post once more where the area comes to rest.
+        clearTimeout(state.restTimer);
+        state.restTimer = setTimeout(() => postBarScroll(scrolledEle), 400);
+        if (Date.now() - state.lastEventTime < 400) {
+          return;
+        }
+        postBarScroll(scrolledEle);
       };
 
       elements.forEach((ele) => {
