@@ -33,90 +33,96 @@ class SecondaryReaderAppbar extends StackedView<SecondaryReaderAppbarModel> {
     SecondaryReaderAppbarModel viewModel,
     Widget? child,
   ) {
+    final selector = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: ReaderSelectorBtn(
+            readerArea: Area.secondary,
+            onTapBook: onTapBook,
+            onTapBibleVersion: onTapBibleVersion,
+          ),
+        ),
+        Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTapClose,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 9.0),
+              child: PhosphorIcon(
+                PhosphorIconsBold.x,
+                color: context.appColors.iconOnDark,
+                size: 20.0,
+                semanticLabel: 'Close',
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (onTapMenu == null) {
+      // Phone portrait: the spacers balance each side so the selector stays centred
+      return Container(
+        padding: const EdgeInsets.symmetric(vertical: 10.0),
+        color: context.appColors.surface,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const SizedBox(width: 52, height: 29),
+            Flexible(child: selector),
+            const SizedBox(width: 52.0),
+          ],
+        ),
+      );
+    }
+
+    // Wide: centred over its column, shifted left only when it would hit the buttons
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       color: context.appColors.surface,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Balances the empty space after the close button when there's no menu
-          if (onTapMenu == null)
-            const SizedBox(
-              width: 52,
-              height: 29,
+      height: 74.0,
+      child: NavigationToolbar(
+        middleSpacing: 0.0,
+        middle: selector,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showLinkButton && onToggleLinkedScrolling != null)
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: onToggleLinkedScrolling,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: PhosphorIcon(
+                      linkReaderAreaScrolling
+                          ? PhosphorIcons.linkSimpleHorizontal
+                          : PhosphorIcons.linkSimpleHorizontalBreak,
+                      color: context.appColors.iconOnDark,
+                      size: 22.0,
+                      semanticLabel: 'Link',
+                    ),
+                  ),
+                ),
+              ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTapMenu,
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: PhosphorIcon(
+                    PhosphorIconsBold.list,
+                    color: context.appColors.iconOnDark,
+                    size: 20.0,
+                    semanticLabel: 'Menu',
+                  ),
+                ),
+              ),
             ),
-          Flexible(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: ReaderSelectorBtn(
-                    readerArea: Area.secondary,
-                    onTapBook: onTapBook,
-                    onTapBibleVersion: onTapBibleVersion,
-                  ),
-                ),
-                Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    onTap: onTapClose,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 9.0),
-                      child: PhosphorIcon(
-                        PhosphorIconsBold.x,
-                        color: context.appColors.iconOnDark,
-                        size: 20.0,
-                        semanticLabel: 'Close',
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (showLinkButton && onToggleLinkedScrolling != null)
-                Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    onTap: onToggleLinkedScrolling,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: PhosphorIcon(
-                        linkReaderAreaScrolling
-                            ? PhosphorIcons.linkSimpleHorizontal
-                            : PhosphorIcons.linkSimpleHorizontalBreak,
-                        color: context.appColors.iconOnDark,
-                        size: 22.0,
-                        semanticLabel: 'Link',
-                      ),
-                    ),
-                  ),
-                ),
-              if (onTapMenu != null)
-                Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    onTap: onTapMenu,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: PhosphorIcon(
-                        PhosphorIconsBold.list,
-                        color: context.appColors.iconOnDark,
-                        size: 20.0,
-                        semanticLabel: 'Menu',
-                      ),
-                    ),
-                  ),
-                )
-              else
-                const SizedBox(width: 52.0),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
