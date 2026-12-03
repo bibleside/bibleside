@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -53,6 +54,11 @@ class ReaderViewModel extends ReactiveViewModel {
   Future<void> initilize() async {
     setBusy(true);
     await setupWebviewController();
+    await _reloadReaderAreas();
+    setBusy(false);
+  }
+
+  Future<void> _reloadReaderAreas() async {
     await _biblesService.reloadBiblesJson();
 
     String primaryAreaHTML = await _readerService.getReaderBookHTML(
@@ -81,7 +87,6 @@ class ReaderViewModel extends ReactiveViewModel {
       showSecondaryArea,
       linkReaderAreaScrolling,
     );
-    setBusy(false);
   }
 
   Future<void> setupWebviewController() async {
@@ -375,17 +380,20 @@ class ReaderViewModel extends ReactiveViewModel {
         width: 50vw;
         height: 100vh;
         padding-top: 0.1rem;
+        order: 1;
       }
       #secondaryReader {
         width: 50vw;
         height: 100vh;
         padding-top: 0.1rem;
+        order: 3;
       }
       hr {
         height: 100vh;
         max-width: 0.5px;
         margin-top: 0px;
         margin-bottom: 0px;
+        order: 2;
       }
     }
   </style>
@@ -475,7 +483,9 @@ class ReaderViewModel extends ReactiveViewModel {
     } else {
       areaId = 'secondaryReader';
     }
-    await webviewController.runJavaScript('document.getElementById("$areaId").innerHTML = "$htmlContent";');
+    // jsonEncode makes a safely escaped JS string literal.
+    final encoded = jsonEncode(htmlContent);
+    await webviewController.runJavaScript('document.getElementById("$areaId").innerHTML = $encoded;');
     rebuildUi();
   }
 
@@ -607,6 +617,12 @@ class ReaderViewModel extends ReactiveViewModel {
     _navigationService.clearStackAndShow(Routes.searchView);
   }
 
+  Future<void> onEnableSecondaryArea() async {
+    await _settingsService.setShowSecondaryArea(true);
+    // Full reload so the secondary area content renders correctly.
+    await onChangeTranslationInline(Area.secondary, secondaryAreaBible);
+  }
+
   void onToggleSecondaryArea() async {
     _settingsService.setShowSecondaryArea(!showSecondaryArea);
     await toggleSecondaryAreaHTML(showSecondaryArea);
@@ -617,6 +633,18 @@ class ReaderViewModel extends ReactiveViewModel {
     _settingsService.setLinkReaderAreaScrolling(!linkReaderAreaScrolling);
     await toggleLinkedScrollingHTML(linkReaderAreaScrolling);
     showToastMsg(linkReaderAreaScrolling == true ? 'Scrolling is linked' : 'Scrolling is unlinked');
+    rebuildUi();
+  }
+
+  Future<void> onChangeTranslationInline(Area area, String translation) async {
+    if (area == Area.primary) {
+      await _settingsService.setPrimaryAreaBible(translation);
+    } else {
+      await _settingsService.setSecondaryAreaBible(translation);
+    }
+
+    // Full reload, as on start-up.
+    await _reloadReaderAreas();
     rebuildUi();
   }
 

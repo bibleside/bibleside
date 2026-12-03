@@ -1063,6 +1063,13 @@ class MockSettingsService extends _i1.Mock implements _i10.SettingsService {
       ) as List<String>);
 
   @override
+  List<String> get recentTranslations => (super.noSuchMethod(
+        Invocation.getter(#recentTranslations),
+        returnValue: <String>[],
+        returnValueForMissingStub: <String>[],
+      ) as List<String>);
+
+  @override
   double get textScaling => (super.noSuchMethod(
         Invocation.getter(#textScaling),
         returnValue: 0.0,
@@ -1135,10 +1142,15 @@ class MockSettingsService extends _i1.Mock implements _i10.SettingsService {
       ) as _i6.Future<bool>);
 
   @override
-  _i6.Future<void> setPrimaryAreaBible(String? value) => (super.noSuchMethod(
+  _i6.Future<void> setPrimaryAreaBible(
+    String? value, {
+    bool? addToRecents = true,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #setPrimaryAreaBible,
           [value],
+          {#addToRecents: addToRecents},
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
@@ -1167,10 +1179,15 @@ class MockSettingsService extends _i1.Mock implements _i10.SettingsService {
       ) as _i6.Future<String>);
 
   @override
-  _i6.Future<void> setSecondaryAreaBible(String? value) => (super.noSuchMethod(
+  _i6.Future<void> setSecondaryAreaBible(
+    String? value, {
+    bool? addToRecents = true,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #setSecondaryAreaBible,
           [value],
+          {#addToRecents: addToRecents},
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
@@ -1197,6 +1214,26 @@ class MockSettingsService extends _i1.Mock implements _i10.SettingsService {
           ),
         )),
       ) as _i6.Future<String>);
+
+  @override
+  _i6.Future<void> addRecentTranslation(String? value) => (super.noSuchMethod(
+        Invocation.method(
+          #addRecentTranslation,
+          [value],
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
+
+  @override
+  _i6.Future<List<String>> getRecentTranslations() => (super.noSuchMethod(
+        Invocation.method(
+          #getRecentTranslations,
+          [],
+        ),
+        returnValue: _i6.Future<List<String>>.value(<String>[]),
+        returnValueForMissingStub: _i6.Future<List<String>>.value(<String>[]),
+      ) as _i6.Future<List<String>>);
 
   @override
   _i6.Future<void> setBook(String? value) => (super.noSuchMethod(

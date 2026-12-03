@@ -5,20 +5,19 @@ import 'package:stacked/stacked.dart';
 import '../../../../../common/bibles.dart';
 import '../../../../../common/enums.dart';
 import '../../../../../common/themes.dart';
-import '../../../../common/ui_helpers.dart';
 import 'reader_area_popup_model.dart';
 
 class ReaderAreaPopup extends StackedView<ReaderAreaPopupModel> {
   const ReaderAreaPopup({
     super.key,
     required this.readerArea,
-    required this.onToggleSecondaryArea,
-    required this.onToggleLinkedScrolling,
+    required this.onClosePopup,
+    required this.onSelectTranslation,
   });
 
   final Area readerArea;
-  final Function() onToggleSecondaryArea;
-  final Function() onToggleLinkedScrolling;
+  final Function() onClosePopup;
+  final Function(String) onSelectTranslation;
 
   @override
   Widget builder(
@@ -26,203 +25,120 @@ class ReaderAreaPopup extends StackedView<ReaderAreaPopupModel> {
     ReaderAreaPopupModel viewModel,
     Widget? child,
   ) {
-    bool isWideLayout = shouldSwitchToWideLayout(context);
     return Container(
-      height: 200.0,
       color: context.appColors.surface,
-      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 20.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 12.0),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Opacity(
-            opacity: viewModel.showSecondaryArea ? 1.0 : 0.5,
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: viewModel.showSecondaryArea ? viewModel.onChangeSecondaryBibleVersion : onToggleSecondaryArea,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          RotatedBox(
-                            quarterTurns: isWideLayout ? -1 : 0,
-                            child: Stack(
-                              children: [
-                                PhosphorIcon(
-                                  PhosphorIcons.squareSplitVertical,
-                                  color: context.appColors.iconOnDark,
-                                  size: 22.0,
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 4.0, left: 4.0),
-                                  child: Container(
-                                    width: 14.0,
-                                    height: 7.0,
-                                    color: context.appColors.textOnDark,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 14.0),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    viewModel.secondaryBible,
-                                    style: TextStyle(
-                                      color: context.appColors.textOnDark,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: -0.1,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 5.0),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
-                                    decoration: BoxDecoration(
-                                      color: context.appColors.readerSelectorBackground,
-                                      borderRadius: BorderRadius.circular(30.0),
-                                    ),
-                                    child: Text(
-                                      viewModel.showSecondaryArea ? 'Secondary' : 'Tap to enable',
-                                      style: TextStyle(
-                                        color: viewModel.showSecondaryArea
-                                            ? context.appColors.textOnDark.withAlpha(220)
-                                            : context.appColors.textOnDark,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 9.0,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                '${bibleVersionsMapping[viewModel.secondaryBible]}',
-                                style: TextStyle(
-                                  color: context.appColors.textOnDark.withAlpha(180),
-                                  fontSize: 10.0,
-                                  letterSpacing: -0.1,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      PhosphorIcon(
-                        PhosphorIconsBold.caretRight,
-                        color: context.appColors.iconOnDark,
-                        size: 18.0,
-                        semanticLabel: 'Caret down',
-                      ),
-                    ],
-                  ),
-                ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0, left: 4.0),
+            child: Text(
+              'Recent Translations',
+              style: TextStyle(
+                color: context.appColors.textOnDark.withAlpha(150),
+                fontSize: 12.0,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onToggleLinkedScrolling,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: PhosphorIcon(
-                  viewModel.linkReaderAreaScrolling
-                      ? PhosphorIcons.linkSimpleHorizontal
-                      : PhosphorIcons.linkSimpleHorizontalBreak,
-                  color: context.appColors.iconOnDark,
-                  size: 22.0,
-                  semanticLabel: 'Link',
-                ),
-              ),
-            ),
-          ),
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: readerArea == Area.primary
-                  ? viewModel.onChangePrimaryBibleVersion
-                  : viewModel.onChangeSecondaryBibleVersion,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        RotatedBox(
-                          quarterTurns: isWideLayout ? 3 : 0,
-                          child: Stack(
-                            children: [
-                              PhosphorIcon(
-                                PhosphorIcons.squareSplitVertical,
-                                color: context.appColors.iconOnDark,
-                                size: 22.0,
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(top: 12.0, left: 4.0),
-                                child: Container(
-                                  width: 14.0,
-                                  height: 7.0,
-                                  color: context.appColors.iconOnDark,
-                                ),
-                              ),
-                            ],
-                          ),
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: viewModel.recentTranslations.map((translation) {
+                  final isSelected = readerArea == Area.primary
+                      ? viewModel.primaryBible == translation
+                      : viewModel.secondaryBible == translation;
+
+                  final isSelectedByOther = viewModel.showSecondaryArea &&
+                      !isSelected &&
+                      (readerArea == Area.primary
+                          ? viewModel.secondaryBible == translation
+                          : viewModel.primaryBible == translation);
+
+                  return Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: () {
+                        onSelectTranslation(translation);
+                        onClosePopup();
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: (isSelected || isSelectedByOther)
+                              ? context.appColors.readerSelectorBackground
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8.0),
                         ),
-                        const SizedBox(width: 14.0),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        padding:
+                            const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  viewModel.primaryBible,
+                                  translation,
                                   style: TextStyle(
-                                    color: context.appColors.iconOnDark,
+                                    color: context.appColors.textOnDark,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: -0.1,
                                   ),
                                 ),
-                                const SizedBox(width: 5.0),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
-                                  decoration: BoxDecoration(
-                                    color: context.appColors.readerSelectorBackground,
-                                    borderRadius: BorderRadius.circular(30.0),
-                                  ),
-                                  child: Text(
-                                    'Primary',
-                                    style: TextStyle(
-                                      color: context.appColors.textOnDark.withAlpha(220),
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9.0,
-                                    ),
+                                Text(
+                                  '${bibleVersionsMapping[translation]}',
+                                  style: TextStyle(
+                                    color: context.appColors.textOnDark
+                                        .withAlpha(180),
+                                    fontSize: 10.0,
+                                    letterSpacing: -0.1,
                                   ),
                                 ),
                               ],
                             ),
-                            Text(
-                              '${bibleVersionsMapping[viewModel.primaryBible]}',
-                              style: TextStyle(
-                                color: context.appColors.textOnDark.withAlpha(180),
-                                fontSize: 10.0,
-                                letterSpacing: -0.1,
-                              ),
-                            ),
+                            if (isSelected)
+                              PhosphorIcon(
+                                PhosphorIconsBold.check,
+                                color: context.appColors.iconOnDark,
+                                size: 16.0,
+                              )
                           ],
                         ),
-                      ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: () {
+                viewModel.onChangeBibleVersion(readerArea);
+                onClosePopup();
+              },
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12.0, horizontal: 4.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'More...',
+                      style: TextStyle(
+                        color: context.appColors.textOnDark,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     PhosphorIcon(
                       PhosphorIconsBold.caretRight,
                       color: context.appColors.iconOnDark,
-                      size: 18.0,
-                      semanticLabel: 'Caret down',
+                      size: 16.0,
                     ),
                   ],
                 ),

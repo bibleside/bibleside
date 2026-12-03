@@ -16,6 +16,7 @@ class SettingsService with ListenableServiceMixin {
       _recentBooks,
       _viewBy,
       _bookmarks,
+      _recentTranslations,
     ]);
   }
 
@@ -35,6 +36,8 @@ class SettingsService with ListenableServiceMixin {
 
   // Bookmarks
   static const _kBookmarks = 'BOOKMARKS';
+  static const _kRecentTranslations = 'RECENT_TRANSLATIONS';
+  static const _defaultRecentTranslations = ['OET-RV', 'OET-LV', 'BSB'];
 
   // Reader view specifics
   static const _kTextScaling = 'TEXT_SCALING';
@@ -66,6 +69,9 @@ class SettingsService with ListenableServiceMixin {
   List<String> _bookmarks = [];
   List<String> get bookmarks => _bookmarks;
 
+  List<String> _recentTranslations = [..._defaultRecentTranslations];
+  List<String> get recentTranslations => _recentTranslations;
+
   double _textScaling = 1.0;
   double get textScaling => _textScaling;
   bool _showMarks = true;
@@ -88,6 +94,7 @@ class SettingsService with ListenableServiceMixin {
     _recentBooks = await getNavRecentBooks();
     _viewBy = await getNavViewBy();
     _bookmarks = await getBookmarks();
+    _recentTranslations = await getRecentTranslations();
     _textScaling = await getTextScaling();
     _showMarks = await getShowMarks();
     _showChaptersAndVerses = await getShowChaptersAndVerses();
@@ -95,8 +102,8 @@ class SettingsService with ListenableServiceMixin {
     _allowInternetAccess = await getAllowInternetAccess();
 
     await setShowSecondaryArea(_showSecondaryArea);
-    await setPrimaryAreaBible(_primaryAreaBible);
-    await setSecondaryAreaBible(_secondaryAreaBible);
+    await setPrimaryAreaBible(_primaryAreaBible, addToRecents: false);
+    await setSecondaryAreaBible(_secondaryAreaBible, addToRecents: false);
     await setBook(_bookCode);
     await setChapterNumber(_chapterNumber);
     await setVerseNumber(_verseNumber);
@@ -124,10 +131,13 @@ class SettingsService with ListenableServiceMixin {
   }
 
   // Primary area bible code
-  Future<void> setPrimaryAreaBible(String value) async {
+  Future<void> setPrimaryAreaBible(String value, {bool addToRecents = true}) async {
     _primaryAreaBible = value;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.setString(_kPrimaryAreaBibleCode, value);
+    if (addToRecents) {
+      await addRecentTranslation(value);
+    }
     notifyListeners();
   }
 
@@ -138,10 +148,13 @@ class SettingsService with ListenableServiceMixin {
   }
 
   // Secondary area bible code
-  Future<void> setSecondaryAreaBible(String value) async {
+  Future<void> setSecondaryAreaBible(String value, {bool addToRecents = true}) async {
     _secondaryAreaBible = value;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.setString(_kSecondaryAreaBibleCode, value);
+    if (addToRecents) {
+      await addRecentTranslation(value);
+    }
     notifyListeners();
   }
 
@@ -149,6 +162,24 @@ class SettingsService with ListenableServiceMixin {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     _secondaryAreaBible = prefs.getString(_kSecondaryAreaBibleCode) ?? 'OET-LV';
     return _secondaryAreaBible;
+  }
+
+  // Recent Translations
+  Future<void> addRecentTranslation(String value) async {
+    _recentTranslations.remove(value);
+    _recentTranslations.insert(0, value);
+    if (_recentTranslations.length > 5) {
+      _recentTranslations.removeLast();
+    }
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setStringList(_kRecentTranslations, _recentTranslations);
+    notifyListeners();
+  }
+
+  Future<List<String>> getRecentTranslations() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _recentTranslations = prefs.getStringList(_kRecentTranslations) ?? [..._defaultRecentTranslations];
+    return _recentTranslations;
   }
 
   // Book code
