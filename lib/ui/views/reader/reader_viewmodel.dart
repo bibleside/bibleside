@@ -50,6 +50,17 @@ class ReaderViewModel extends ReactiveViewModel {
 
   bool isPrimaryReaderAreaPopupActive = false;
   bool isSecondaryReaderAreaPopupActive = false;
+  bool scrollUp = true;
+
+  // The secondary area's top verse, shown by the bar but never saved.
+  int? _secondaryChapter;
+  int? _secondaryVerse;
+
+  // The bar follows the OET-RV area (the primary if both are), else the primary.
+  bool get sectionBarShowsSecondary =>
+      primaryAreaBible != 'OET-RV' && showSecondaryArea && secondaryAreaBible == 'OET-RV';
+  int get sectionBarChapter => sectionBarShowsSecondary ? _secondaryChapter ?? chapterNumber : chapterNumber;
+  int get sectionBarVerse => sectionBarShowsSecondary ? _secondaryVerse ?? verseNumber : verseNumber;
 
   Future<void> initilize() async {
     setBusy(true);
@@ -59,6 +70,9 @@ class ReaderViewModel extends ReactiveViewModel {
   }
 
   Future<void> _reloadReaderAreas() async {
+    // Both areas reopen at the saved place.
+    _secondaryChapter = null;
+    _secondaryVerse = null;
     await _biblesService.reloadBiblesJson();
 
     String primaryAreaHTML = await _readerService.getReaderBookHTML(
@@ -100,6 +114,35 @@ class ReaderViewModel extends ReactiveViewModel {
         onMessageReceived: (message) async {
           log('<OnDoubleClickVerseEvent> ${message.message}');
           await setBookmark(message.message);
+        },
+      )
+      ..addJavaScriptChannel(
+        'OnScrollEvent',
+        onMessageReceived: (message) async {
+          //log('<OnScrollEvent> ${message.message}');
+          final data = jsonDecode(message.message);
+          final String rawId = data['id'];
+          final cleaned = rawId.replaceAll('primary-', '').replaceAll('secondary-', '');
+          final parts = cleaned.split('-');
+          if (parts.length >= 3) {
+            final chap = int.tryParse(parts[1]) ?? chapterNumber;
+            final verse = int.tryParse(parts[2]) ?? verseNumber;
+            _setTopVerse(data['area'], chap, verse);
+          } else if (parts.length == 2) {
+            // Chapter id: start at its first verse, which always exists.
+            final chap = int.tryParse(parts[1]) ?? chapterNumber;
+            _setTopVerse(data['area'], chap, 1);
+          }
+        },
+      )
+      ..addJavaScriptChannel(
+        'OnScrollDirection',
+        onMessageReceived: (message) async {
+          if (message.message == 'down') {
+            _setScrollUp(false);
+          } else if (message.message == 'up') {
+            _setScrollUp(true);
+          }
         },
       )
       ..setNavigationDelegate(
@@ -228,13 +271,19 @@ class ReaderViewModel extends ReactiveViewModel {
       background-color: var(--contrast-theme-black);
     }
 
+    body {
+      margin: 0;
+    }
+
     #primaryReader {
       font-family: 'Merriweather';
       font-size: ${0.9 * textScaling}rem;
       letter-spacing: 0.3px;
       line-height: 155%;
-      height: 50vh;
-      padding-top: 0.3rem;
+      flex: 1;
+      padding-top: 20px;
+      scroll-padding-top: 20px;
+      padding-bottom: 100px;
       margin-left: 1rem;
       margin-right: 1rem;
     }
@@ -244,7 +293,10 @@ class ReaderViewModel extends ReactiveViewModel {
       font-size: ${0.9 * textScaling}rem;
       letter-spacing: 0.3px;
       line-height: 155%;
-      height: 50vh;
+      flex: 1;
+      padding-top: 20px;
+      scroll-padding-top: 20px;
+      padding-bottom: 100px;
       margin-left: 1rem;
       margin-right: 1rem;
     }
@@ -252,16 +304,16 @@ class ReaderViewModel extends ReactiveViewModel {
     .container {
       display: flex;
       flex-direction: column;
-      max-height: 100vh;
+      height: 100vh;
       margin: 0;
     }
 
     .container.hidden #primaryReader {
-      height: 100vh;
+      flex: 1;
     }
 
     .container.hidden #secondaryReader {
-      height: 0px;
+      flex: 0;
       display: none;
     }
 
@@ -375,21 +427,29 @@ class ReaderViewModel extends ReactiveViewModel {
     @media screen and (min-width: 500px) {
       .container {
         flex-direction: row;
+        align-items: stretch;
       }
       #primaryReader {
         width: 50vw;
-        height: 100vh;
-        padding-top: 0.1rem;
+        flex: none;
+        height: 100%;
+        padding-top: 20px;
+        scroll-padding-top: 20px;
+        padding-bottom: 100px;
         order: 1;
       }
       #secondaryReader {
         width: 50vw;
-        height: 100vh;
-        padding-top: 0.1rem;
+        flex: none;
+        height: 100%;
+        padding-top: 20px;
+        scroll-padding-top: 20px;
+        padding-bottom: 100px;
         order: 3;
       }
       hr {
-        height: 100vh;
+        align-self: stretch;
+        height: auto;
         max-width: 0.5px;
         margin-top: 0px;
         margin-bottom: 0px;
@@ -415,9 +475,13 @@ class ReaderViewModel extends ReactiveViewModel {
 
     var elements = null;
     var handleScroll = null;
+
     document.addEventListener("DOMContentLoaded", () => {
       const container = document.getElementById("container");
       elements = [...container.querySelectorAll(".scrollable")];
+
+      // Per reader area, so one area's scrolling doesn't skew or throttle the other's.
+      const barScrollState = new Map();
 
       const syncScroll = (scrolledEle, ele) => {
         const scrolledPercent = scrolledEle.scrollTop / (scrolledEle.scrollHeight - scrolledEle.clientHeight);
@@ -433,6 +497,23 @@ class ReaderViewModel extends ReactiveViewModel {
         });
       };
 
+      // The verse on the line where scrollIntoView puts a verse (under the scroll padding), so reopening it reports it again.
+      const getTopVisibleId = (container, prefix) => {
+        const items = container.querySelectorAll('[id^="' + prefix + '"]');
+        const line = container.getBoundingClientRect().top + (parseFloat(getComputedStyle(container).scrollPaddingTop) || 0) + 2;
+        let topId = null;
+        let topY = -Infinity;
+        items.forEach((it) => {
+          const y = Math.round(it.getBoundingClientRect().top);
+          // The lowest start at or above the line; verses sharing a line keep the first.
+          if (y <= line && y > topY) {
+            topY = y;
+            topId = it.id;
+          }
+        });
+        return topId;
+      };
+
       handleScroll = (e) => {
         const scrolledEle = e.target;
         elements.filter((item) => item !== scrolledEle).forEach((ele) => {
@@ -443,6 +524,83 @@ class ReaderViewModel extends ReactiveViewModel {
           });
         });
       };
+
+      // Tells Flutter the area's scroll direction and top verse.
+      const postBarScroll = (scrolledEle) => {
+        const state = barScrollState.get(scrolledEle);
+        state.lastEventTime = Date.now();
+
+        // determine scroll direction and notify Flutter
+        try {
+          const cur = scrolledEle.scrollTop || 0;
+          const last = state.lastScrollTop || 0;
+          const delta = cur - last;
+          state.lastScrollTop = cur;
+          if (delta > 3) {
+            OnScrollDirection.postMessage('down');
+          } else if (delta < -3) {
+            OnScrollDirection.postMessage('up');
+          }
+        } catch (e) {
+          // ignore
+        }
+
+        // TODO: optimize by only checking elements near the current scroll position instead of all section headers in the scrolled element or by only checking every 5ish handleScroll calls or by having section headers also send a message when they are scrolled past instead of relying on the reader area to detect when a section header is scrolled past
+        // determine the top-visible verse id inside the scrolled reader area and notify Flutter
+        try {
+          const areaPrefix = scrolledEle.id === 'primaryReader' ? 'primary-' : 'secondary-';
+          const topId = getTopVisibleId(scrolledEle, areaPrefix);
+          if (topId) {
+            try {
+              OnScrollEvent.postMessage(JSON.stringify({
+                area: scrolledEle.id === 'primaryReader' ? 'primary' : 'secondary',
+                id: topId
+              }));
+            } catch (err) {
+              // ignore posting errors
+            }
+          }
+        } catch (err) {
+          // ignore any errors computing top id
+        }
+      };
+
+      // Takes the area's position as the baseline once its opening scroll has stopped.
+      const settleAfterRest = (ele) => {
+        const state = barScrollState.get(ele);
+        clearTimeout(state.restTimer);
+        state.restTimer = setTimeout(() => {
+          state.lastScrollTop = ele.scrollTop;
+          state.settled = true;
+        }, 400);
+      };
+
+      // Feeds the section-heading bar whether or not scrolling is linked.
+      const handleBarScroll = (e) => {
+        const scrolledEle = e.target;
+        const state = barScrollState.get(scrolledEle);
+        // The opening scroll (instant, smooth or synced) is not the reader scrolling down.
+        if (!state.settled) {
+          settleAfterRest(scrolledEle);
+          return;
+        }
+        // Unmoved since the last post.
+        if (scrolledEle.scrollTop === state.lastScrollTop) {
+          return;
+        }
+        // The throttle drops the last events, so post once more where the area comes to rest.
+        clearTimeout(state.restTimer);
+        state.restTimer = setTimeout(() => postBarScroll(scrolledEle), 400);
+        if (Date.now() - state.lastEventTime < 400) {
+          return;
+        }
+        postBarScroll(scrolledEle);
+      };
+
+      elements.forEach((ele) => {
+        barScrollState.set(ele, { lastScrollTop: 0, lastEventTime: Date.now(), settled: false });
+        ele.addEventListener("scroll", handleBarScroll);
+      });
       
       ${linkReaderAreaScrolling == true ? """
         elements.forEach((ele) => {
@@ -452,8 +610,10 @@ class ReaderViewModel extends ReactiveViewModel {
 
       document.getElementById("$primaryScrollToId").scrollIntoView();
       ${linkReaderAreaScrolling == false ? """
-        document.getElementById("$secondaryScrollToId").scrollIntoView();
+        document.getElementById("$secondaryScrollToId").scrollIntoView({behavior: "smooth"});
       """ : ""}
+
+      elements.forEach(settleAfterRest);
 
       document.body.className = '$themeName visible';
     });
@@ -549,6 +709,25 @@ class ReaderViewModel extends ReactiveViewModel {
   void dispose() {
     webviewController.clearCache();
     super.dispose();
+  }
+
+  // Only the primary area saves the reading place (SettingsService then rebuilds); the secondary's rebuilds here.
+  void _setTopVerse(String area, int chapter, int verse) {
+    if (area == 'secondary') {
+      if (chapter == _secondaryChapter && verse == _secondaryVerse) return;
+      _secondaryChapter = chapter;
+      _secondaryVerse = verse;
+      rebuildUi();
+      return;
+    }
+    if (chapter != chapterNumber) _biblesService.setChapter(chapter);
+    if (verse != verseNumber) _biblesService.setVerse(verse);
+  }
+
+  void _setScrollUp(bool value) {
+    if (value == scrollUp) return;
+    scrollUp = value;
+    rebuildUi();
   }
 
   Future<void> setBookmark(String bookmarkId) async {
