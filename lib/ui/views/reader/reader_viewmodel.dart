@@ -442,13 +442,23 @@ class ReaderViewModel extends ReactiveViewModel {
         });
       """ : ""}
 
-      document.getElementById("$primaryScrollToId").scrollIntoView();
+      scrollToVerse("$primaryScrollToId");
       ${linkReaderAreaScrolling == false ? """
-        document.getElementById("$secondaryScrollToId").scrollIntoView();
+        scrollToVerse("$secondaryScrollToId");
       """ : ""}
 
       document.body.className = '$themeName visible';
     });
+
+    // A verse range (e.g. 5-7) or a verse this translation doesn't have falls back to the range or the chapter.
+    function scrollToVerse(verseId) {
+      const element = document.getElementById(verseId) ||
+        document.querySelector('[id^="' + verseId + '-"]') ||
+        document.getElementById(verseId.substring(0, verseId.lastIndexOf('-')));
+      if (element) {
+        element.scrollIntoView();
+      }
+    }
 
     function onCreateBookmark(bookmark) {
       OnDoubleClickVerseEvent.postMessage(bookmark);
