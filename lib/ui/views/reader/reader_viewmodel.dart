@@ -12,6 +12,7 @@ import '../../../app/app.router.dart';
 import '../../../common/enums.dart';
 import '../../../common/themes.dart';
 import '../../../common/toast.dart';
+import '../../../models/json_to_bible.dart';
 import '../../../services/bibles_service.dart';
 import '../../../services/reader_service.dart';
 import '../../../services/settings_service.dart';
@@ -777,22 +778,12 @@ class ReaderViewModel extends ReactiveViewModel {
 
     // Update the icons in both reader areas.
     await webviewController.runJavaScript('''
-      function textToHslColor(str) {
-        if (!str || str.length === 0) return 'hsl(0, 0%, 0%)';
-        var hash = 0;
-        for (var i = 0; i < str.length; i++) {
-          hash = str.charCodeAt(i) + ((hash << 5) - hash);
-        }
-        return 'hsl(' + (hash % 360) + ', 80%, 54%)';
-      }
-
       var svgElements = [...document.getElementsByClassName("$bookmarkId-svg")];
       if (svgElements.length > 0) {
         svgElements.forEach(ele => ele.remove());
       } else {
-        var hsl = textToHslColor("$bookmarkId");
-        var svgStr = `<svg class="svg $bookmarkId-svg bookmarked" style="fill: ` + hsl + ` !important;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Zm0,177.57-51.77-32.35a8,8,0,0,0-8.48,0L72,209.57V48H184Z"></path></svg>`;
-        
+        var svgStr = ${jsonEncode(bookmarkSvg(bookmarkId))};
+
         ['primary', 'secondary'].forEach(area => {
           var targetId = area + "-$bookmarkId";
           var el = document.getElementById(targetId);
