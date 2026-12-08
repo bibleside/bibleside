@@ -56,5 +56,26 @@ void main() {
         expect(toasts, hasLength(1));
       });
     });
+
+    group('shareFeedback -', () {
+      test('opens an email when internet access is allowed', () async {
+        when(getAndRegisterSettingsService().allowInternetAccess).thenReturn(true);
+
+        await SettingsViewModel().shareFeedback();
+
+        expect(launched, hasLength(1));
+        expect(launched.single, startsWith('mailto:hi@noahrahm.com'));
+        expect(toasts, isEmpty);
+      });
+
+      test('shows the email address instead when internet access is not allowed', () async {
+        when(getAndRegisterSettingsService().allowInternetAccess).thenReturn(false);
+
+        await SettingsViewModel().shareFeedback();
+
+        expect(launched, isEmpty);
+        expect(toasts, ['Please email to hi@noahrahm.com to share your feedback. Thank you.']);
+      });
+    });
   });
 }
