@@ -86,21 +86,25 @@ class ReaderSelectorBtn extends StackedView<ReaderSelectorBtnModel> {
               width: 12.0,
             ),
           ),
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onTapBibleVersion,
-              splashFactory: NoSplash.splashFactory,
-              highlightColor: Colors.transparent,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 7.0),
-                child: Text(
-                  readerArea == Area.primary ? viewModel.primaryBible : viewModel.secondaryBible,
-                  style: TextStyle(
-                    fontSize: 14.0,
-                    color: context.appColors.textOnDark,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: -0.1,
+          Flexible(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTapBibleVersion,
+                splashFactory: NoSplash.splashFactory,
+                highlightColor: Colors.transparent,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 7.0),
+                  child: Text(
+                    readerArea == Area.primary ? viewModel.primaryBible : viewModel.secondaryBible,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      color: context.appColors.textOnDark,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: -0.1,
+                    ),
                   ),
                 ),
               ),
