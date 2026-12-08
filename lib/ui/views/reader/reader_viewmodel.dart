@@ -786,7 +786,8 @@ class ReaderViewModel extends ReactiveViewModel {
 
         ['primary', 'secondary'].forEach(area => {
           var targetId = area + "-$bookmarkId";
-          var el = document.getElementById(targetId);
+          // OET-RV section boxes reuse the verse id
+          var el = [...document.querySelectorAll('[id="' + targetId + '"]')].find(e => !e.closest('.section-box'));
           if (el) {
             if (el.tagName.toLowerCase() === 'sup') {
               el.insertAdjacentHTML('beforebegin', svgStr);
