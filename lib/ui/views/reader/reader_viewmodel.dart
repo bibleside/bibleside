@@ -630,8 +630,6 @@ class ReaderViewModel extends ReactiveViewModel {
     }
 
     document.addEventListener("dblclick", function(event) {
-      if (window.getSelection().toString().length > 0) return;
-      
       let target = event.target;
       let p = target.closest('.p');
       if (p) {
