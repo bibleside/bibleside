@@ -651,6 +651,15 @@ class ReaderViewModel extends ReactiveViewModel {
             verseId = sup.id;
           }
         }
+
+        // A verse continued into a new OET-RV paragraph has no sup there
+        if (!verseId) {
+          let paragraphs = [...document.querySelectorAll('.p')];
+          for (let i = paragraphs.indexOf(p) - 1; i >= 0 && !verseId; i--) {
+            let sups = paragraphs[i].querySelectorAll('sup[id]');
+            if (sups.length > 0) verseId = sups[sups.length - 1].id;
+          }
+        }
         
         if (verseId) {
           onCreateBookmark(verseId);
