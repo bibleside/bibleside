@@ -90,7 +90,7 @@ class BSBBibleImpl extends JsonToBible {
               String bookmarkIcon = bookmarkIconHTML(verseId, bookmarks);
 
               if (verseNumber == '1') {
-                tempHTML += """<p ondblclick="onCreateBookmark("$verseId")" class="p" id="$verseId">
+                tempHTML += """<p ondblclick=onCreateBookmark("$verseId") class="p" id="$verseId">
                   $chapterNumberHtml$bookmarkIcon<sup>${showChaptersAndVerses ? verseNumber : ''}</sup>&nbsp;""";
               } else {
                 tempHTML += """<p ondblclick=onCreateBookmark("$verseId") class="p" id="$verseId">
@@ -113,7 +113,7 @@ $bookmarkIcon<sup>${showChaptersAndVerses ? verseNumber : ''}</sup>&nbsp;""";
                     String bookmarkIcon = bookmarkIconHTML(verseId, bookmarks);
 
                     if (verseNumber == '1') {
-                      tempHTML += """<p ondblclick="onCreateBookmark("$verseId")" class="p" id="$verseId">
+                      tempHTML += """<p ondblclick=onCreateBookmark("$verseId") class="p" id="$verseId">
                       $chapterNumberHtml$bookmarkIcon<sup>${showChaptersAndVerses ? verseNumber : ''}</sup>&nbsp;""";
                     } else {
                       tempHTML += """<p ondblclick=onCreateBookmark("$verseId") class="p" id="$verseId">

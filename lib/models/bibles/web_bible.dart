@@ -55,7 +55,7 @@ class WEBBibleImpl extends JsonToBible {
               String bookmarkIcon = bookmarkIconHTML(verseId, bookmarks);
 
               if (verseNumber == '1') {
-                htmlText += """<p ondblclick="onCreateBookmark("$verseId")" class="p" id="$verseId">
+                htmlText += """<p ondblclick=onCreateBookmark("$verseId") class="p" id="$verseId">
                   $chapterNumberHtml$bookmarkIcon<sup>${showChaptersAndVerses ? verseNumber : ''}</sup>&nbsp;""";
               } else {
                 htmlText += """<p ondblclick=onCreateBookmark("$verseId") class="p" id="$verseId">
