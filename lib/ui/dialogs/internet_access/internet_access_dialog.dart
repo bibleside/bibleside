@@ -5,6 +5,8 @@ class InternetAccessDialog extends StatelessWidget {
   final DialogRequest request;
   final Function(DialogResponse) completer;
 
+  static const biblesideBlue = const Color(0xFF1F3D57);
+
   const InternetAccessDialog({
     super.key,
     required this.request,
@@ -14,14 +16,20 @@ class InternetAccessDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(request.title ?? ''),
-      content: Text(request.description ?? ''),
+      title: Text(request.title ?? '', style: TextStyle(color: biblesideBlue)),
+      content: Text(request.description ?? '', style: TextStyle(color: biblesideBlue.withAlpha(190))),
       actions: [
         TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: biblesideBlue,
+          ),
           onPressed: () => completer(DialogResponse(confirmed: false)),
           child: Text(request.secondaryButtonTitle ?? ''),
         ),
         TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: biblesideBlue,
+          ),
           onPressed: () => completer(DialogResponse(confirmed: true)),
           child: Text(request.mainButtonTitle ?? ''),
         ),
