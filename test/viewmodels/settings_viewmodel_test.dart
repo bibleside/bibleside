@@ -43,7 +43,7 @@ void main() {
 
         await SettingsViewModel().visitWebsite();
 
-        expect(launched, ['https://bibleside.com']);
+        expect(launched, ['https://bibleside.github.io']);
         expect(toasts, isEmpty);
       });
 
