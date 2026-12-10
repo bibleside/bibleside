@@ -13,20 +13,14 @@ class ReaderAreaPopupModel extends ReactiveViewModel {
   String get primaryBible => _settingsService.primaryBible;
   String get secondaryBible => _settingsService.secondaryBible;
 
+  List<String> get recentTranslations => _settingsService.recentTranslations;
+
   bool get showSecondaryArea => _settingsService.showSecondaryArea;
-  bool get linkReaderAreaScrolling => _settingsService.linkReaderAreaScrolling;
 
-  void onChangePrimaryBibleVersion() {
+  void onChangeBibleVersion(Area area) {
     _navigationService.clearStackAndShow(
       Routes.biblesView,
-      arguments: const BiblesViewArguments(readerArea: Area.primary),
-    );
-  }
-
-  void onChangeSecondaryBibleVersion() {
-    _navigationService.clearStackAndShow(
-      Routes.biblesView,
-      arguments: const BiblesViewArguments(readerArea: Area.secondary),
+      arguments: BiblesViewArguments(readerArea: area),
     );
   }
 
