@@ -100,7 +100,7 @@ class OETReadersBibleImpl extends JsonToBible {
               : '<sup id="$currentVerseId">${showChaptersAndVerses ? currentVerseNumber : ''}</sup>&nbsp;';
 
           htmlText +=
-              '''<span ondblclick="onCreateBookmark(&quot;$currentVerseId&quot;)" class="p">$chapterNumberHtml$bookmarkIcon$supHtml$formattedText</span>''';
+              '''<span class="p">$chapterNumberHtml$bookmarkIcon$supHtml$formattedText</span>''';
 
           chapterNumberHtml = '';
           currentVerseText = '';

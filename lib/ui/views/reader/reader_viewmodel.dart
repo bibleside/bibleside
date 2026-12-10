@@ -12,6 +12,7 @@ import '../../../app/app.router.dart';
 import '../../../common/enums.dart';
 import '../../../common/themes.dart';
 import '../../../common/toast.dart';
+import '../../../models/json_to_bible.dart';
 import '../../../services/bibles_service.dart';
 import '../../../services/reader_service.dart';
 import '../../../services/settings_service.dart';
@@ -62,11 +63,11 @@ class ReaderViewModel extends ReactiveViewModel {
   int get sectionBarChapter => sectionBarShowsSecondary ? _secondaryChapter ?? chapterNumber : chapterNumber;
   int get sectionBarVerse => sectionBarShowsSecondary ? _secondaryVerse ?? verseNumber : verseNumber;
 
-  Future<void> initilize() async {
-    setBusy(true);
+  Future<void> initilize() => runBusyFuture(_setupReaderAreas(), throwException: true);
+
+  Future<void> _setupReaderAreas() async {
     await setupWebviewController();
     await _reloadReaderAreas();
-    setBusy(false);
   }
 
   Future<void> _reloadReaderAreas() async {
@@ -628,6 +629,42 @@ class ReaderViewModel extends ReactiveViewModel {
       }
     }
 
+    document.addEventListener("dblclick", function(event) {
+      let target = event.target;
+      let p = target.closest('.p');
+      if (p) {
+        if (p.hasAttribute('ondblclick')) {
+          // Handled by inline attribute for backwards compatibility on other bibles
+          return;
+        }
+        
+        let verseId = null;
+        if (p.id) {
+          // For bibles that place ID directly on the paragraph
+          verseId = p.id;
+        } else {
+          // For OET bibles that place ID on the superscript
+          let sup = p.querySelector('sup[id]');
+          if (sup && sup.id) {
+            verseId = sup.id;
+          }
+        }
+
+        // A verse continued into a new OET-RV paragraph has no sup there
+        if (!verseId) {
+          let paragraphs = [...document.querySelectorAll('.p')];
+          for (let i = paragraphs.indexOf(p) - 1; i >= 0 && !verseId; i--) {
+            let sups = paragraphs[i].querySelectorAll('sup[id]');
+            if (sups.length > 0) verseId = sups[sups.length - 1].id;
+          }
+        }
+        
+        if (verseId) {
+          onCreateBookmark(verseId);
+        }
+      }
+    });
+
     function onCreateBookmark(bookmark) {
       OnDoubleClickVerseEvent.postMessage(bookmark);
     }
@@ -681,7 +718,9 @@ class ReaderViewModel extends ReactiveViewModel {
     }
   }
 
-  Future<void> updateReaderAreas() async {
+  Future<void> updateReaderAreas() => runBusyFuture(_updateReaderAreas(), throwException: true);
+
+  Future<void> _updateReaderAreas() async {
     await _biblesService.reloadBiblesJson();
 
     String primaryAreaHTML = await _readerService.getReaderBookHTML(
@@ -747,10 +786,24 @@ class ReaderViewModel extends ReactiveViewModel {
     // Update the icons in both reader areas.
     await webviewController.runJavaScript('''
       var svgElements = [...document.getElementsByClassName("$bookmarkId-svg")];
+      if (svgElements.length > 0) {
+        svgElements.forEach(ele => ele.remove());
+      } else {
+        var svgStr = ${jsonEncode(bookmarkSvg(bookmarkId))};
 
-      svgElements.forEach((ele) => {
-        ele.classList.toggle("bookmarked");
-      });
+        ['primary', 'secondary'].forEach(area => {
+          var targetId = area + "-$bookmarkId";
+          // OET-RV section boxes reuse the verse id
+          var el = [...document.querySelectorAll('[id="' + targetId + '"]')].find(e => !e.closest('.section-box'));
+          if (el) {
+            if (el.tagName.toLowerCase() === 'sup') {
+              el.insertAdjacentHTML('beforebegin', svgStr);
+            } else {
+              el.insertAdjacentHTML('afterbegin', svgStr);
+            }
+          }
+        });
+      }
     ''');
 
     List<String> existingBookmarks = await _settingsService.getBookmarks();
@@ -826,6 +879,11 @@ class ReaderViewModel extends ReactiveViewModel {
   }
 
   Future<void> onChangeTranslationInline(Area area, String translation) async {
+    await runBusyFuture(_changeTranslationInline(area, translation), throwException: true);
+    rebuildUi();
+  }
+
+  Future<void> _changeTranslationInline(Area area, String translation) async {
     if (area == Area.primary) {
       await _settingsService.setPrimaryAreaBible(translation);
     } else {
@@ -834,7 +892,6 @@ class ReaderViewModel extends ReactiveViewModel {
 
     // Full reload, as on start-up.
     await _reloadReaderAreas();
-    rebuildUi();
   }
 
   @override
