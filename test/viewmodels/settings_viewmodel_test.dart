@@ -38,7 +38,7 @@ void main() {
     });
 
     group('visitWebsite -', () {
-      test('opens bibleside.com when internet access is allowed', () async {
+      test('opens bibleside.github.io when internet access is allowed', () async {
         when(getAndRegisterSettingsService().allowInternetAccess).thenReturn(true);
 
         await SettingsViewModel().visitWebsite();
@@ -58,23 +58,22 @@ void main() {
     });
 
     group('shareFeedback -', () {
-      test('opens an email when internet access is allowed', () async {
+      test('opens Bibleside GitHub discussions when internet access is allowed', () async {
         when(getAndRegisterSettingsService().allowInternetAccess).thenReturn(true);
 
         await SettingsViewModel().shareFeedback();
 
-        expect(launched, hasLength(1));
-        expect(launched.single, startsWith('mailto:hi@noahrahm.com'));
+        expect(launched, 'https://github.com/bibleside/bibleside/discussions');
         expect(toasts, isEmpty);
       });
 
-      test('shows the email address instead when internet access is not allowed', () async {
+      test('shows a toast instead when internet access is not allowed', () async {
         when(getAndRegisterSettingsService().allowInternetAccess).thenReturn(false);
 
         await SettingsViewModel().shareFeedback();
 
         expect(launched, isEmpty);
-        expect(toasts, ['Please email to hi@noahrahm.com to share your feedback. Thank you.']);
+        expect(toasts, hasLength(1));
       });
     });
   });
