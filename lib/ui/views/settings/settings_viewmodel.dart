@@ -10,8 +10,6 @@ import '../../../services/app_info_service.dart';
 import '../../../services/settings_service.dart';
 import '../../../services/theme_service.dart';
 
-const _feedbackEmailMsg = 'Please email to hi@noahrahm.com to share your feedback. Thank you.';
-
 class SettingsViewModel extends FutureViewModel<String> {
   final _settingsService = locator<SettingsService>();
   final _appInfoService = locator<AppInfoService>();
@@ -54,21 +52,10 @@ class SettingsViewModel extends FutureViewModel<String> {
 
   Future<void> shareFeedback() async {
     if (!allowInternetAccess) {
-      showToastMsg(_feedbackEmailMsg);
+      showToastMsg('Please visit https://github.com/bibleside/bibleside/discussions to share your feedback. Thank you.');
       return;
     }
-    try {
-      await launchUrl(
-        Uri(
-          scheme: 'mailto',
-          path: 'hi@noahrahm.com',
-          queryParameters: {'subject': 'Bibleside app (alpha) feedback'},
-        ),
-      );
-    } catch (e) {
-      // Likely no email client is setup.
-      showToastMsg(_feedbackEmailMsg);
-    }
+    await launchUrl(Uri.https('https://github.com/bibleside/bibleside/discussions'));
   }
 
   Future<void> visitWebsite() async {
