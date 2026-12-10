@@ -63,11 +63,11 @@ class ReaderViewModel extends ReactiveViewModel {
   int get sectionBarChapter => sectionBarShowsSecondary ? _secondaryChapter ?? chapterNumber : chapterNumber;
   int get sectionBarVerse => sectionBarShowsSecondary ? _secondaryVerse ?? verseNumber : verseNumber;
 
-  Future<void> initilize() async {
-    setBusy(true);
+  Future<void> initilize() => runBusyFuture(_setupReaderAreas(), throwException: true);
+
+  Future<void> _setupReaderAreas() async {
     await setupWebviewController();
     await _reloadReaderAreas();
-    setBusy(false);
   }
 
   Future<void> _reloadReaderAreas() async {
@@ -718,8 +718,9 @@ class ReaderViewModel extends ReactiveViewModel {
     }
   }
 
-  Future<void> updateReaderAreas() async {
-    setBusy(true);
+  Future<void> updateReaderAreas() => runBusyFuture(_updateReaderAreas(), throwException: true);
+
+  Future<void> _updateReaderAreas() async {
     await _biblesService.reloadBiblesJson();
 
     String primaryAreaHTML = await _readerService.getReaderBookHTML(
@@ -747,7 +748,6 @@ class ReaderViewModel extends ReactiveViewModel {
 
     log('$bookCode$chapterNumber');
     await jumpToHTMLId('$bookCode${chapterNumber.toString()}');
-    setBusy(false);
   }
 
   void onRefreshDebug() async {
@@ -879,7 +879,11 @@ class ReaderViewModel extends ReactiveViewModel {
   }
 
   Future<void> onChangeTranslationInline(Area area, String translation) async {
-    setBusy(true);
+    await runBusyFuture(_changeTranslationInline(area, translation), throwException: true);
+    rebuildUi();
+  }
+
+  Future<void> _changeTranslationInline(Area area, String translation) async {
     if (area == Area.primary) {
       await _settingsService.setPrimaryAreaBible(translation);
     } else {
@@ -888,8 +892,6 @@ class ReaderViewModel extends ReactiveViewModel {
 
     // Full reload, as on start-up.
     await _reloadReaderAreas();
-    setBusy(false);
-    rebuildUi();
   }
 
   @override
