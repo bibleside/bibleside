@@ -63,7 +63,7 @@ void main() {
 
         await SettingsViewModel().shareFeedback();
 
-        expect(launched, 'https://github.com/bibleside/bibleside/discussions');
+        expect(launched, ['https://github.com/bibleside/bibleside/discussions']);
         expect(toasts, isEmpty);
       });
 
