@@ -50,23 +50,20 @@ class SettingsViewModel extends FutureViewModel<String> {
     rebuildUi();
   }
 
-  void shareFeedback() async {
-    try {
-      await launchUrl(
-        Uri(
-          scheme: 'mailto',
-          path: 'hi@noahrahm.com',
-          queryParameters: {'subject': 'Bibleside app (alpha) feedback'},
-        ),
-      );
-    } catch (e) {
-      // Likely no email client is setup.
-      showToastMsg('Please email to hi@noahrahm.com to share your feedback. Thank you.');
+  Future<void> shareFeedback() async {
+    if (!allowInternetAccess) {
+      showToastMsg('Please visit https://github.com/bibleside/bibleside/discussions to share your feedback. Thank you.');
+      return;
     }
+    await launchUrl(Uri.https('github.com', '/bibleside/bibleside/discussions'));
   }
 
-  void visitWebsite() async {
-    await launchUrl(Uri.https('bibleside.com'));
+  Future<void> visitWebsite() async {
+    if (!allowInternetAccess) {
+      showToastMsg('Turn on "Allow internet access" to visit the website.');
+      return;
+    }
+    await launchUrl(Uri.https('bibleside.github.io'));
   }
 
   Future<String> getAppVersion() async {
