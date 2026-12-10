@@ -76,7 +76,7 @@ class SettingsViewModel extends FutureViewModel<String> {
       showToastMsg('Turn on "Allow internet access" to visit the website.');
       return;
     }
-    await launchUrl(Uri.https('bibleside.com'));
+    await launchUrl(Uri.https('bibleside.github.io'));
   }
 
   Future<String> getAppVersion() async {
