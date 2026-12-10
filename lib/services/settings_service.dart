@@ -47,6 +47,7 @@ class SettingsService with ListenableServiceMixin {
 
   // Privacy
   static const _kAllowInternetAccess = 'ALLOW_INTERNET_ACCESS';
+  static const _kHasAskedInternetAccess = 'HAS_ASKED_INTERNET_ACCESS';
 
   bool _showSecondaryArea = true;
   bool get showSecondaryArea => _showSecondaryArea;
@@ -81,8 +82,10 @@ class SettingsService with ListenableServiceMixin {
   bool _linkReaderAreaScrolling = true;
   bool get linkReaderAreaScrolling => _linkReaderAreaScrolling;
 
-  bool _allowInternetAccess = true;
+  bool _allowInternetAccess = false;
   bool get allowInternetAccess => _allowInternetAccess;
+  bool _hasAskedInternetAccess = false;
+  bool get hasAskedInternetAccess => _hasAskedInternetAccess;
 
   Future<void> initilize() async {
     _showSecondaryArea = await getShowSecondaryArea();
@@ -100,6 +103,7 @@ class SettingsService with ListenableServiceMixin {
     _showChaptersAndVerses = await getShowChaptersAndVerses();
     _linkReaderAreaScrolling = await getLinkReaderAreaScrolling();
     _allowInternetAccess = await getAllowInternetAccess();
+    _hasAskedInternetAccess = await getHasAskedInternetAccess();
 
     await setShowSecondaryArea(_showSecondaryArea);
     await setPrimaryAreaBible(_primaryAreaBible, addToRecents: false);
@@ -336,7 +340,21 @@ class SettingsService with ListenableServiceMixin {
 
   Future<bool> getAllowInternetAccess() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    _allowInternetAccess = prefs.getBool(_kAllowInternetAccess) ?? true;
+    _allowInternetAccess = prefs.getBool(_kAllowInternetAccess) ?? false;
     return _allowInternetAccess;
+  }
+
+  // Answer to the first-launch internet access question
+  Future<void> answerInternetAccess(bool allow) async {
+    await setAllowInternetAccess(allow);
+    _hasAskedInternetAccess = true;
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kHasAskedInternetAccess, true);
+  }
+
+  Future<bool> getHasAskedInternetAccess() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _hasAskedInternetAccess = prefs.getBool(_kHasAskedInternetAccess) ?? false;
+    return _hasAskedInternetAccess;
   }
 }
