@@ -17,6 +17,7 @@ import 'package:bible_side/ui/views/navigation_sections_chapters/navigation_sect
 import 'package:bible_side/ui/views/bookmarks/bookmarks_view.dart';
 import 'package:bible_side/services/search_service.dart';
 import 'package:bible_side/services/theme_service.dart';
+import 'package:bible_side/ui/dialogs/internet_access/internet_access_dialog.dart';
 // @stacked-import
 
 @StackedApp(
@@ -48,8 +49,9 @@ import 'package:bible_side/services/theme_service.dart';
   // bottomsheets: [
   //   // @stacked-bottom-sheet
   // ],
-  // dialogs: [
-  //   // @stacked-dialog
-  // ],
+  dialogs: [
+    StackedDialog(classType: InternetAccessDialog),
+    // @stacked-dialog
+  ],
 )
 class App {}
