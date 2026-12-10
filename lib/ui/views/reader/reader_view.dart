@@ -12,6 +12,7 @@ import 'reader_viewmodel.dart';
 import 'widgets/primary_reader_appbar/primary_reader_appbar.dart';
 import 'widgets/reader_area_popup/reader_area_popup.dart';
 import 'widgets/secondary_reader_appbar/secondary_reader_appbar.dart';
+import 'widgets/top_reader_appbar/top_reader_appbar.dart';
 
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -36,6 +37,34 @@ class ReaderView extends StackedView<ReaderViewModel> {
       statusBarIconBrightness: Brightness.light,
       statusBarColor: context.appColors.surface,
     ));
+
+    final bool primaryHasRV = viewModel.primaryAreaBible == 'OET-RV';
+    final bool secondaryHasRV = viewModel.showSecondaryArea && viewModel.secondaryAreaBible == 'OET-RV';
+
+    // Phone portrait puts the primary appbar at the bottom, so the bar joins it when only the primary is OET-RV.
+    final bool sectionHeaderAtBottom =
+        !shouldSwitchToWideLayout(context) && viewModel.showSecondaryArea && primaryHasRV && !secondaryHasRV;
+
+    Widget sectionHeader = AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      height: viewModel.scrollUp ? 30 : 0,
+      color: context.appColors.surface,
+      child: ClipRect(
+        child: OverflowBox(
+          minHeight: 0,
+          maxHeight: 30,
+          alignment: Alignment.topCenter,
+          child: TopReaderAppbar(
+            book: viewModel.bookCode,
+            chapter: viewModel.sectionBarChapter,
+            verse: viewModel.sectionBarVerse,
+            primaryVersion: viewModel.primaryAreaBible,
+            secondaryVersion: viewModel.showSecondaryArea ? viewModel.secondaryAreaBible : null,
+          ),
+        ),
+      ),
+    );
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: context.appColors.surface,
@@ -54,6 +83,7 @@ class ReaderView extends StackedView<ReaderViewModel> {
       body: SafeArea(
         child: Column(
           children: [
+            if (!sectionHeaderAtBottom) sectionHeader,
             Expanded(
               child: Stack(
                 children: [
@@ -68,7 +98,8 @@ class ReaderView extends StackedView<ReaderViewModel> {
                             controller: viewModel.webviewController,
                           ),
                         ),
-                        if (viewModel.primaryAreaBible.startsWith('OET') || viewModel.secondaryAreaBible.startsWith('OET'))
+                        if (viewModel.primaryAreaBible.startsWith('OET') ||
+                            (viewModel.secondaryAreaBible.startsWith('OET') && viewModel.showSecondaryArea))
                           Container(
                             color: context.appColors.background,
                             padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
@@ -118,6 +149,7 @@ class ReaderView extends StackedView<ReaderViewModel> {
                 ],
               ),
             ),
+            if (sectionHeaderAtBottom) sectionHeader,
             if (viewModel.showSecondaryArea)
               // Wide: both appbars side by side. Phone portrait: the secondary appbar is in appBar.
               // TODO: support more than two reader areas (tertiary, quaternary, etc).
