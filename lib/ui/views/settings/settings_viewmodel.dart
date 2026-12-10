@@ -55,7 +55,7 @@ class SettingsViewModel extends FutureViewModel<String> {
       showToastMsg('Please visit https://github.com/bibleside/bibleside/discussions to share your feedback. Thank you.');
       return;
     }
-    await launchUrl(Uri.https('https://github.com/bibleside/bibleside/discussions'));
+    await launchUrl(Uri.https('github.com/bibleside/bibleside/discussions'));
   }
 
   Future<void> visitWebsite() async {
