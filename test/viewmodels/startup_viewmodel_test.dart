@@ -12,11 +12,12 @@ void main() {
     tearDown(() => locator.reset());
 
     void answerDialog(bool? confirmed) {
-      when(getAndRegisterDialogService().showConfirmationDialog(
+      when(getAndRegisterDialogService().showCustomDialog(
+        variant: anyNamed('variant'),
         title: anyNamed('title'),
         description: anyNamed('description'),
-        cancelTitle: anyNamed('cancelTitle'),
-        confirmationTitle: anyNamed('confirmationTitle'),
+        mainButtonTitle: anyNamed('mainButtonTitle'),
+        secondaryButtonTitle: anyNamed('secondaryButtonTitle'),
         barrierDismissible: anyNamed('barrierDismissible'),
       )).thenAnswer((_) async => confirmed == null ? null : DialogResponse(confirmed: confirmed));
     }
