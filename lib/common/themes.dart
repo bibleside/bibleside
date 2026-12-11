@@ -337,7 +337,7 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       inputBorder: Color.lerp(inputBorder, other.inputBorder, t)!,
       inputText: Color.lerp(inputText, other.inputText, t)!,
       inputAccent: Color.lerp(inputAccent, other.inputAccent, t)!,
-      readerSelectorBackground: Color.lerp(inputAccent, other.inputAccent, t)!,
+      readerSelectorBackground: Color.lerp(readerSelectorBackground, other.readerSelectorBackground, t)!,
       readerText: Color.lerp(readerText, other.readerText, t)!,
       readerRedLetter: Color.lerp(readerRedLetter, other.readerRedLetter, t)!,
       readerAddArticle: Color.lerp(readerAddArticle, other.readerAddArticle, t)!,

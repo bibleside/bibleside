@@ -37,10 +37,10 @@ class SearchFilterItem extends StackedView<SearchFilterItemModel> {
           padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 14.0),
           margin: const EdgeInsets.symmetric(horizontal: 3.0, vertical: 7.0),
           decoration: BoxDecoration(
-            color: context.appColors.inputAccent,
+            color: context.appColors.inputBackground,
             border: Border.all(
               width: 1.0,
-              color: isSelected == true ? context.appColors.primary : Colors.transparent,
+              color: isSelected == true ? context.appColors.primary : context.appColors.inputBorder,
             ),
             borderRadius: const BorderRadius.all(Radius.circular(12.0)),
           ),

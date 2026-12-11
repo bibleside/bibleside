@@ -215,7 +215,7 @@ class ReaderViewModel extends ReactiveViewModel {
 
     body.dark {
       color: var(--dark-theme-medium-light-gray);
-      background-color: var(--dark-theme-dark-gray);
+      background-color: var(--dark-theme-almost-black);
     }
 
     body.sepia {

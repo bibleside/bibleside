@@ -113,7 +113,7 @@ class NavigationSectionsChaptersView extends StackedView<NavigationSectionsChapt
                             viewModel.bookChapters[index],
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodyLarge,
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: context.appColors.primary),
                           ),
                         ),
                       ),
