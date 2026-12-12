@@ -497,20 +497,43 @@ class ReaderViewModel extends ReactiveViewModel {
         });
       };
 
+      const verseItems = new Map();
+
       // The verse on the line where scrollIntoView puts a verse (under the scroll padding), so reopening it reports it again.
       const getTopVisibleId = (container, prefix) => {
-        const items = container.querySelectorAll('[id^="' + prefix + '"]');
+        let items = verseItems.get(container);
+        if (!items || !(items[0] && items[0].isConnected)) {
+          items = [...container.querySelectorAll('[id^="' + prefix + '"]')];
+          verseItems.set(container, items);
+        }
         const line = container.getBoundingClientRect().top + (parseFloat(getComputedStyle(container).scrollPaddingTop) || 0) + 2;
+        const topOf = (i) => Math.round(items[i].getBoundingClientRect().top);
+
+        // Ids are in reading order, so their tops mostly grow: binary search for the last start at or above the line.
+        let lo = 0;
+        let hi = items.length - 1;
+        let last = 0;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          if (topOf(mid) <= line) {
+            last = mid;
+            lo = mid + 1;
+          } else {
+            hi = mid - 1;
+          }
+        }
+
+        // A heading's number sits a few px below the verse beside it, so check the neighbours.
         let topId = null;
         let topY = -Infinity;
-        items.forEach((it) => {
-          const y = Math.round(it.getBoundingClientRect().top);
+        for (let i = Math.max(0, last - 4); i <= Math.min(items.length - 1, last + 4); i++) {
+          const y = topOf(i);
           // The lowest start at or above the line; verses sharing a line keep the first.
           if (y <= line && y > topY) {
             topY = y;
-            topId = it.id;
+            topId = items[i].id;
           }
-        });
+        }
         return topId;
       };
 
@@ -545,7 +568,6 @@ class ReaderViewModel extends ReactiveViewModel {
           // ignore
         }
 
-        // TODO: optimize by only checking elements near the current scroll position instead of all section headers in the scrolled element or by only checking every 5ish handleScroll calls or by having section headers also send a message when they are scrolled past instead of relying on the reader area to detect when a section header is scrolled past
         // determine the top-visible verse id inside the scrolled reader area and notify Flutter
         try {
           const areaPrefix = scrolledEle.id === 'primaryReader' ? 'primary-' : 'secondary-';
