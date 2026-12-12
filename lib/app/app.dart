@@ -9,7 +9,6 @@ import 'package:bible_side/services/app_info_service.dart';
 import 'package:stacked_themes/stacked_themes.dart';
 import 'package:bible_side/services/reader_service.dart';
 import 'package:bible_side/services/json_service.dart';
-import 'package:bible_side/ui/views/bibles/bibles_view.dart';
 import 'package:bible_side/ui/views/search/search_view.dart';
 import 'package:bible_side/ui/views/navigation_bible_divisions/navigation_bible_divisions_view.dart';
 import 'package:bible_side/ui/views/navigation_books/navigation_books_view.dart';
@@ -25,7 +24,6 @@ import 'package:bible_side/ui/dialogs/internet_access/internet_access_dialog.dar
     MaterialRoute(page: StartupView),
     MaterialRoute(page: SettingsView),
     MaterialRoute(page: ReaderView),
-    MaterialRoute(page: BiblesView),
     MaterialRoute(page: SearchView),
     MaterialRoute(page: NavigationBibleDivisionsView),
     MaterialRoute(page: NavigationBooksView),
