@@ -1,31 +1,21 @@
 import 'package:stacked/stacked.dart';
-import 'package:stacked_services/stacked_services.dart';
 
 import '../../../../../app/app.locator.dart';
-import '../../../../../app/app.router.dart';
-import '../../../../../common/enums.dart';
+import '../../../../../common/bibles.dart';
 import '../../../../../services/settings_service.dart';
 
 class ReaderAreaPopupModel extends ReactiveViewModel {
   final _settingsService = locator<SettingsService>();
-  final _navigationService = locator<NavigationService>();
 
   String get primaryBible => _settingsService.primaryBible;
   String get secondaryBible => _settingsService.secondaryBible;
 
-  List<String> get recentTranslations => _settingsService.recentTranslations;
-
   bool get showSecondaryArea => _settingsService.showSecondaryArea;
 
-  void onChangeBibleVersion(Area area) {
-    _navigationService.clearStackAndShow(
-      Routes.biblesView,
-      arguments: BiblesViewArguments(readerArea: area),
-    );
-  }
-
-  void onEnableSecondaryArea() {
-    _settingsService.setShowSecondaryArea(true);
+  /// Every translation, most recently used first.
+  List<String> get translations {
+    final recent = _settingsService.recentTranslations.where(bibleVersions.contains);
+    return [...recent, ...bibleVersions.where((t) => !recent.contains(t))];
   }
 
   @override

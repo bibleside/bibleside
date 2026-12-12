@@ -99,8 +99,7 @@ class ReaderView extends StackedView<ReaderViewModel> {
                         readerArea: Area.secondary,
                         onClosePopup: () =>
                             viewModel.onTapBibleVersion(Area.secondary),
-                        onSelectTranslation: (t) => viewModel
-                            .onChangeTranslationInline(Area.secondary, t),
+                        onSelectTranslation: viewModel.onChangeTranslationInline,
                       ),
                     ),
                   if (viewModel.isPrimaryReaderAreaPopupActive &&
@@ -111,8 +110,7 @@ class ReaderView extends StackedView<ReaderViewModel> {
                         readerArea: Area.primary,
                         onClosePopup: () =>
                             viewModel.onTapBibleVersion(Area.primary),
-                        onSelectTranslation: (t) => viewModel
-                            .onChangeTranslationInline(Area.primary, t),
+                        onSelectTranslation: viewModel.onChangeTranslationInline,
                       ),
                     ),
                 ],
