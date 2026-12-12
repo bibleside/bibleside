@@ -1,5 +1,6 @@
 import 'package:stacked/stacked.dart';
 
+import '../../../../../common/books.dart';
 import '../../../../../common/oet_rv_section_headings.dart';
 
 class TopReaderAppbarModel extends BaseViewModel {
@@ -20,7 +21,7 @@ class TopReaderAppbarModel extends BaseViewModel {
 
   String getSection(String book, int chapter, int verse) {
     final List<List<String>> sections = sectionHeadingsMappingForOET[book]!;
-    String lastSectionHeading = '';
+    String lastSectionHeading = BooksMapping.bookNameFromBookCode(book);
 
     // if section starts with chapter and verse
     for (var section in sections) {
@@ -31,11 +32,11 @@ class TopReaderAppbarModel extends BaseViewModel {
       } else if (ch == chapter && ve == verse) {
         return heading;
       } else if (ch > chapter || (ch == chapter && ve > verse)) {
-        return lastSectionHeading; // return the last section heading that was before the current chapter and verse; if there was none, this will return an empty string
+        return lastSectionHeading; // return the last section heading that was before the current chapter and verse; if there was none, this is the book name
       }
     }
 
-    // Before the book's first section this is ''; after its last section it is that section's heading.
+    // Before the book's first section this is the book name; after its last section it is that section's heading.
     return lastSectionHeading;
   }
 }

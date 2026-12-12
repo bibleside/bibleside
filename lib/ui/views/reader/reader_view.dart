@@ -83,7 +83,6 @@ class ReaderView extends StackedView<ReaderViewModel> {
       body: SafeArea(
         child: Column(
           children: [
-            if (!sectionHeaderAtBottom) sectionHeader,
             Expanded(
               child: Stack(
                 children: [
@@ -94,8 +93,20 @@ class ReaderView extends StackedView<ReaderViewModel> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: WebViewWidget(
-                            controller: viewModel.webviewController,
+                          // The bar floats over the text so the web view never resizes.
+                          child: Stack(
+                            children: [
+                              WebViewWidget(
+                                controller: viewModel.webviewController,
+                              ),
+                              Positioned(
+                                top: sectionHeaderAtBottom ? null : 0,
+                                bottom: sectionHeaderAtBottom ? 0 : null,
+                                left: 0,
+                                right: 0,
+                                child: sectionHeader,
+                              ),
+                            ],
                           ),
                         ),
                         if (viewModel.primaryAreaBible.startsWith('OET') ||
@@ -149,7 +160,6 @@ class ReaderView extends StackedView<ReaderViewModel> {
                 ],
               ),
             ),
-            if (sectionHeaderAtBottom) sectionHeader,
             if (viewModel.showSecondaryArea)
               // Wide: both appbars side by side. Phone portrait: the secondary appbar is in appBar.
               // TODO: support more than two reader areas (tertiary, quaternary, etc).
