@@ -281,8 +281,8 @@ class ReaderViewModel extends ReactiveViewModel {
       letter-spacing: 0.3px;
       line-height: 155%;
       flex: 1;
-      padding-top: 20px;
-      scroll-padding-top: 20px;
+      padding-top: 50px;
+      scroll-padding-top: 50px;
       padding-bottom: 100px;
       margin-left: 1rem;
       margin-right: 1rem;
@@ -294,8 +294,8 @@ class ReaderViewModel extends ReactiveViewModel {
       letter-spacing: 0.3px;
       line-height: 155%;
       flex: 1;
-      padding-top: 20px;
-      scroll-padding-top: 20px;
+      padding-top: 50px;
+      scroll-padding-top: 50px;
       padding-bottom: 100px;
       margin-left: 1rem;
       margin-right: 1rem;
@@ -433,8 +433,8 @@ class ReaderViewModel extends ReactiveViewModel {
         width: 50vw;
         flex: none;
         height: 100%;
-        padding-top: 20px;
-        scroll-padding-top: 20px;
+        padding-top: 50px;
+        scroll-padding-top: 50px;
         padding-bottom: 100px;
         order: 1;
       }
@@ -442,8 +442,8 @@ class ReaderViewModel extends ReactiveViewModel {
         width: 50vw;
         flex: none;
         height: 100%;
-        padding-top: 20px;
-        scroll-padding-top: 20px;
+        padding-top: 50px;
+        scroll-padding-top: 50px;
         padding-bottom: 100px;
         order: 3;
       }
